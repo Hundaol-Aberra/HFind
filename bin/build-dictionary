@@ -1,0 +1,68 @@
+#!/usr/bin/env python3
+"""Build the offline English dictionary from the NLTK WordNet 3.0 archive."""
+import hashlib
+import json
+from pathlib import Path
+import struct
+import sys
+import zipfile
+import zlib
+
+archive = Path(sys.argv[1])
+if hashlib.sha256(archive.read_bytes()).hexdigest() != 'cbda5ea6eef7f36a97a43d4a75f85e07fccbb4f23657d27b4ccbc93e2646ab59':
+    sys.exit('Expected the NLTK WordNet 3.0 archive')
+source = zipfile.ZipFile(archive)
+out = Path(__file__).resolve().parents[1] / 'share/wordnet'
+out.mkdir(exist_ok=True)
+(out / 'LICENSE').write_bytes(source.read('wordnet/LICENSE'))
+
+def lines(name):
+    return source.read('wordnet/' + name).decode('utf8').splitlines()
+
+entries = {}
+exceptions = {}
+for pos, label in [('noun','noun'), ('verb','verb'), ('adj','adjective'), ('adv','adverb')]:
+    senses = {}
+    for row in lines('data.' + pos):
+        if row.startswith(' '):
+            continue
+        data, gloss = row.split('|', 1)
+        fields = data.split()
+        words = fields[4:4 + 2 * int(fields[3], 16):2]
+        words = [w.split('(')[0].replace('_', ' ') for w in words]
+        definition, _, example = gloss.strip().partition('; "')
+        senses[fields[0]] = (definition, example.split('"')[0], words)
+    for row in lines('index.' + pos):
+        if row.startswith(' '):
+            continue
+        fields = row.split()
+        word = fields[0].replace('_', ' ')
+        for offset in fields[-int(fields[2]):]:
+            meaning, example, words = senses[offset]
+            synonyms = ', '.join(w for w in words if w.lower() != word)
+            entries.setdefault(word, []).append([label, meaning, example, synonyms])
+    for row in lines(pos + '.exc'):
+        form, base, *_ = [w.replace('_', ' ') for w in row.split()]
+        exceptions[form] = base
+for form, base in exceptions.items():
+    if form not in entries and base in entries:
+        entries[form] = base
+
+# Independently compressed blocks keep each lookup small. qUncompress expects a
+# big-endian uncompressed length before the zlib payload.
+def encode(obj):
+    return json.dumps(obj, separators=(',', ':')).encode()
+
+groups = {}
+for word in sorted(entries):
+    groups.setdefault(word[:2], {})[word] = entries[word]
+index = {}
+payload = bytearray()
+for prefix, group in groups.items():
+    raw = encode(group)
+    block = struct.pack('>I', len(raw)) + zlib.compress(raw, 9)
+    index[prefix] = [len(payload), len(block)]
+    payload.extend(block)
+(out / 'index.json').write_bytes(encode(index))
+(out / 'english.bin').write_bytes(payload)
+print(len(entries), 'entries')

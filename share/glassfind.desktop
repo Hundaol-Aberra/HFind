@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Hunda Find
+Comment=Search files, Google, AI and calculate
+Name[da]=Hunda Find
+Name[ar]=Hunda Find
+Comment[da]=Find filer, søg og regn
+Comment[ar]=ابحث عن الملفات واستخدم الآلة الحاسبة
+Exec=glassfind
+Icon=glassfind
+Terminal=false
+Categories=Utility;
+StartupWMClass=glassfind

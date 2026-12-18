@@ -1,0 +1,15 @@
+<RCC>
+    <qresource prefix="/">
+        <file alias="wordnet/english.bin">../share/wordnet/english.bin</file>
+        <file alias="wordnet/index.json">../share/wordnet/index.json</file>
+        <file alias="wordnet/LICENSE">../share/wordnet/LICENSE</file>
+        <file>SectionHistory.qml</file>
+        <file>Chat.qml</file>
+        <file alias="Main.qml">Main.qml</file>
+        <file alias="glassfind.svg">../share/glassfind.svg</file>
+        <file alias="glassfind-black.svg">../share/glassfind-black.svg</file>
+        <file alias="i18n/en.json">i18n/en.json</file>
+        <file alias="i18n/da.json">i18n/da.json</file>
+        <file alias="i18n/ar.json">i18n/ar.json</file>
+    </qresource>
+</RCC>

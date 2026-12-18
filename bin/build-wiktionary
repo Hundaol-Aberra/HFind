@@ -1,0 +1,98 @@
+#!/usr/bin/env python3
+"""Reduce Kaikki English JSONL to sorted, independently compressed lookup blocks."""
+import gzip
+import json
+from pathlib import Path
+import struct
+import sys
+import zlib
+
+out = Path(__file__).resolve().parents[1] / 'share/wiktionary'
+out.mkdir(exist_ok=True)
+parts = dict(adj='adjective', adv='adverb', name='proper noun', prep='preposition',
+             conj='conjunction', pron='pronoun', intj='interjection', det='determiner',
+             num='numeral', prep_phrase='prepositional phrase')
+labels = set('informal formal slang colloquial obsolete archaic rare dated historical literary poetic humorous derogatory vulgar offensive figuratively figurative technical transitive intransitive countable uncountable UK US Australia Canada'.split())
+late = {'rare','obsolete','archaic','dated'}
+words = {}
+aliases = {}
+
+def related(sense, key):
+    items = [x['word'] for x in sense.get(key, []) if x.get('word')
+             and not late.intersection(x.get('tags', [])) and not x['word'].startswith('Thesaurus:')]
+    return ', '.join(dict.fromkeys(items[:6]))
+
+def pronunciations(record):
+    found = {}
+    for sound in record.get('sounds', []):
+        ipa = sound.get('ipa', '')
+        if not ipa.startswith('/'):
+            continue
+        tags = sound.get('tags', [])
+        region = 'US' if 'US' in tags else 'UK' if ('UK' in tags or 'Received-Pronunciation' in tags) else ''
+        found.setdefault(region, ipa)
+    if len(set(found.values())) <= 1:
+        return next(iter(found.values()), '')
+    return '   ·   '.join(region+' '+found[region] for region in ['UK','US'] if region in found)
+
+def encode(obj):
+    return json.dumps(obj, ensure_ascii=False, separators=(',', ':')).encode()
+
+with gzip.open(sys.argv[1]) as corpus:
+    for line in corpus:
+        data = json.loads(line)
+        word = data['word'].strip()
+        if not word or data.get('lang_code') != 'en':
+            continue
+        key = word.lower().replace('’', "'")
+        pos = parts.get(data['pos'], data['pos'])
+        ipa = pronunciations(data)
+        origin = data.get('etymology_text', '')
+        if origin.startswith('Etymology tree'):
+            origin = origin.split('\n')[-1]
+        if len(origin) > 640:
+            origin = origin[:640].rsplit(' ', 1)[0] + '…'
+        for sense in data.get('senses', []):
+            glosses = sense.get('glosses')
+            if not glosses:
+                continue
+            tags = sense.get('tags', [])
+            if 'form-of' in tags and sense.get('form_of'):
+                base = sense['form_of'][0].get('word', '').lower()
+                if base and base != key:
+                    if word == key:
+                        aliases.setdefault(key, base)
+                    continue
+            if not isinstance(words.get(key), dict):
+                words[key] = {}
+            gloss = ' '.join(glosses)
+            examples = [e['text'] for e in sense.get('examples', []) if e.get('type') == 'example'
+                        and e.get('text') and len(e['text']) <= 240]
+            info = [pos, gloss, '\n'.join(examples[:2]), related(sense,'synonyms'),
+                    related(sense,'antonyms'), ', '.join(t for t in tags if t in labels), ipa, origin]
+            rank = 2 * bool(late.intersection(tags)) + int(word != key)
+            words[key].setdefault((pos,gloss), (rank, info))
+
+# Use a sparse index and length-prefixed zlib blocks compatible with qUncompress.
+# Common lowercase inflections take priority over names like Children.
+for word, base in aliases.items():
+    if base in words and (word not in words or all(rank % 2 for rank, _ in words[word].values())):
+        words[word] = base
+keys = sorted(words, key=lambda word: word.encode('utf-16-be'))
+index = []
+total = 0
+with (out / 'english.bin').open('wb') as target:
+    for start in range(0, len(keys), 96):
+        block = {}
+        for key in keys[start:start+96]:
+            entry = words.pop(key)
+            if isinstance(entry, dict):
+                entry = [info for _,info in sorted(entry.values(), key=lambda item:item[0])]
+                total += len(entry)
+            block[key] = entry
+        raw = encode(block)
+        data = struct.pack('>I',len(raw)) + zlib.compress(raw, 6)
+        index.append([keys[start],target.tell(),len(data)])
+        target.write(data)
+(out / 'index.json').write_bytes(encode(index))
+print(len(keys), 'keys;',total,'definitions')

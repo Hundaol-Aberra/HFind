@@ -1,0 +1,13 @@
+#!/bin/bash
+set -eu
+theme="$HOME/.local/state/omarchy/current/theme"
+entry="$HOME/.local/share/applications/glassfind.desktop"
+[[ -f "$entry" && -r "$theme/colors.toml" ]] || exit 0
+icon=glassfind
+if grep -Eq "^[[:space:]]*mode[[:space:]]*=[[:space:]]*[\"']?light" "$theme/colors.toml" || [[ -e "$theme/light.mode" ]]; then
+    icon=glassfind-black
+fi
+# A distinct icon name makes the launcher invalidate the previous image.
+if ! grep -qx "Icon=$icon" "$entry"; then
+    sed -i -E "s/^Icon=glassfind(-black)?$/Icon=$icon/" "$entry"
+fi

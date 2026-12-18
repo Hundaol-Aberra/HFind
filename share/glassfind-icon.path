@@ -1,0 +1,9 @@
+[Unit]
+Description=Watch Omarchy theme changes for Hunda Find
+
+[Path]
+PathChanged=%h/.local/state/omarchy/current/theme/colors.toml
+PathChanged=%h/.local/state/omarchy/current/icons.revision
+
+[Install]
+WantedBy=default.target

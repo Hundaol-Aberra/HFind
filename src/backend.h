@@ -39,6 +39,7 @@ public:
     Q_INVOKABLE bool deleteChat(QString id);
     Q_INVOKABLE void copyReply(QString text);
     QVariantMap attachments;
+    Q_INVOKABLE bool openDownload(const QString &path) const;
     Q_INVOKABLE QString download(int reply, int file);
     Q_INVOKABLE void clearChat();
     QStringList messages;

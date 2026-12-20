@@ -31,7 +31,7 @@ hl.on("window.open", function(w)
   end
 end)
 
--- Hunda Find opens as a standalone search field.
+-- HFind opens as a standalone search field.
 if hl.plugin and hl.plugin.hyprbars then
   hl.window_rule({ match = { class = "^glassfind$" }, ["hyprbars:no_bar"] = true })
 end

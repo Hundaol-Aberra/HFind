@@ -1,5 +1,5 @@
 [Unit]
-Description=Update Hunda Find launcher contrast
+Description=Update HFind launcher contrast
 
 [Service]
 Type=oneshot

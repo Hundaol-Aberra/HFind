@@ -228,13 +228,19 @@ void Backend::finishFileOpen(bool success) {
     }
 }
 
+bool Backend::openDownload(const QString &path) const {
+    const QFileInfo file(path);
+    return file.isFile() && !file.isSymLink() &&
+           QDesktopServices::openUrl(QUrl::fromLocalFile(path));
+}
+
 QString Backend::download(int reply, int file) {
     const auto dir = outputs.value(reply);
     const auto files = attachments.value(QString::number(reply)).toList();
     if (!dir || file < 0 || file >= files.size() || downloadDir.isEmpty()) return {};
     const QString name = files.at(file).toMap().value("name").toString();
     QFileInfo source(dir->filePath(name));
-    const QDir destination(QDir(downloadDir).filePath("Hunda Find"));
+    const QDir destination(QDir(downloadDir).filePath("HFind"));
     if (!source.isFile() || source.isSymLink() || !destination.mkpath(".")) return {};
     QFile input(source.filePath());
     if (!input.open(QIODevice::ReadOnly)) return {};
@@ -506,7 +512,7 @@ void Backend::ask() {
              "actually create the requested deliverables in the current working directory. For images use "
              "the built-in image generation tool and copy its result here. For documents, spreadsheets, "
              "PDFs and other formats use available local tools. Put only final files at the top level, "
-             "with simple descriptive names. Use a subdirectory for scratch work. Hunda Find attaches "
+             "with simple descriptive names. Use a subdirectory for scratch work. HFind attaches "
              "these files automatically. Do not include paths or links. Report any generation failure.\n");
     p->write(QJsonDocument(turns).toJson(QJsonDocument::Compact));
     p->closeWriteChannel();

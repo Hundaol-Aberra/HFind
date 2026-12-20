@@ -1,3 +1,4 @@
+#include <QDesktopServices>
 #include <QClipboard>
 #include <QDir>
 #include <QFile>
@@ -166,6 +167,9 @@ QMap<QString, bool> translatables(const QString &folder, QStringList *problems) 
 
 class GlassFindTests : public QObject {
     Q_OBJECT
+
+    QUrl openedFile;
+    Q_INVOKABLE void recordOpen(const QUrl &url) { openedFile = url; }
 
 private slots:
     void initTestCase() { QQuickStyle::setStyle("Material"); }
@@ -814,22 +818,33 @@ cp "$(dirname "$0")/codex.png" "$1"
         auto *fullImage = item(window->contentItem(), "fullImage");
         QTRY_COMPARE(fullImage->property("status").toInt(), 1);
         QVERIFY(fullImage->width() > preview->width());
-        QVERIFY(!QFile::exists(dir.filePath("Downloads/Hunda Find/z.png")));
+        QVERIFY(!QFile::exists(dir.filePath("Downloads/HFind/z.png")));
         QTest::keyClick(window, Qt::Key_Escape);
         QTRY_VERIFY(!fullImage->isVisible());
         QVERIFY(window->isVisible());
         auto *save = item(window->contentItem(), "downloadButton");
-        QVERIFY(QMetaObject::invokeMethod(save, "click"));
-        QCOMPARE(save->property("saved").toString(), dir.filePath("Downloads/Hunda Find/notes.txt"));
+        auto *launch = item(window->contentItem(), "openButton");
+        QVERIFY(launch && launch->isVisible());
+        QDesktopServices::setUrlHandler("file", this, "recordOpen");
+        const bool clicked = QMetaObject::invokeMethod(launch, "click");
+        const QUrl firstOpen = openedFile;
+        openedFile.clear();
+        QMetaObject::invokeMethod(launch, "click");
+        QDesktopServices::unsetUrlHandler("file");
+        QVERIFY(clicked);
+        QCOMPARE(firstOpen.toLocalFile(), dir.filePath("Downloads/HFind/notes.txt"));
+        QCOMPARE(openedFile, firstOpen);
+        QCOMPARE(openedFile.toLocalFile(), save->property("saved").toString());
+        QVERIFY(!backend.openDownload(dir.filePath("missing.txt")));
         if (qEnvironmentVariableIsSet("GLASSFIND_DOWNLOAD_SCREENSHOT")) {
             QTest::qWait(250);
             window->grabWindow().save(qEnvironmentVariable("GLASSFIND_DOWNLOAD_SCREENSHOT"));
         }
-        QCOMPARE(backend.download(1, 2), dir.filePath("Downloads/Hunda Find/z.png"));
-        QCOMPARE(QImage(dir.filePath("Downloads/Hunda Find/z.png")), sample);
-        QVERIFY(write(dir.filePath("Downloads/Hunda Find/report.csv"), "original"));
-        QCOMPARE(backend.download(1, 1), dir.filePath("Downloads/Hunda Find/report (1).csv"));
-        QFile downloaded(dir.filePath("Downloads/Hunda Find/report (1).csv"));
+        QCOMPARE(backend.download(1, 2), dir.filePath("Downloads/HFind/z.png"));
+        QCOMPARE(QImage(dir.filePath("Downloads/HFind/z.png")), sample);
+        QVERIFY(write(dir.filePath("Downloads/HFind/report.csv"), "original"));
+        QCOMPARE(backend.download(1, 1), dir.filePath("Downloads/HFind/report (1).csv"));
+        QFile downloaded(dir.filePath("Downloads/HFind/report (1).csv"));
         QVERIFY(downloaded.open(QIODevice::ReadOnly));
         QCOMPARE(downloaded.readAll(), "a,b");
         QVERIFY(backend.download(1, -1).isEmpty());

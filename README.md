@@ -1,8 +1,8 @@
-# Hunda Find
+# HFind
 
 A keyboard-driven Qt 6 launcher for Omarchy Linux. Search for files, calculate, look up words offline, search Google, and ask Codex about files or screenshots.
 
-![Hunda Find calculating an expression](preview.png)
+![HFind calculating an expression](preview.png)
 
 ## Install on Omarchy
 
@@ -32,7 +32,7 @@ o.window("^glassfind$", { float = true, center = true })
 To replace the current Alt+Space binding, add the following to `~/.config/hypr/bindings.lua` and reload Hyprland.
 
 ```lua
-o.rebind("ALT + SPACE", "Hunda Find", function()
+o.rebind("ALT + SPACE", "HFind", function()
   for _, window in ipairs(hl.get_windows()) do
     if window.class == "glassfind" then
       hl.dispatch(hl.dsp.window.close({ window = window }))
@@ -51,25 +51,25 @@ Type `hdict` or `hcalc` and press Space to enter the section. Type just the word
 
 Use `hdict curious` or `hdict ice cream` to look up English words and phrases offline. Use ↑ and ↓ to select a meaning, then press Enter or click to copy the definition. Entries can include IPA pronunciations, usage labels, examples, synonyms and antonyms. Click **Word origin** to expand an etymology when one is available.
 
-Use `hfile report` to search for files. Hunda Find searches your home directory using fd. It includes hidden files and honors Omarchy Find exclusions. It shows up to 500 matches, shortest paths first.
+Use `hfile report` to search for files. HFind searches your home directory using fd. It includes hidden files and honors Omarchy Find exclusions. It shows up to 500 matches, shortest paths first.
 
 Click a result or press Enter to open a file in its default app or a folder in Folio. Press Ctrl+Enter to open the parent folder.
 
 Type `hai` and a question to chat inline using a signed-in Codex CLI (the last six exchanges are included with each follow-up), or `hcalc` and an expression for live arithmetic. Use a decimal point, parentheses, +, -, *, /, ^ and postfix %.
 
-Ask for an attachment with `hai create a PNG of a mountain lake` or `hai make a CSV of the planets`. Codex runs in a temporary workspace for each request. Image generation depends on your Codex account, and document formats depend on available tools. Click an image thumbnail or **Preview** to enlarge it, then press Esc to return to chat. Click **Download** under a reply to save a file to `Downloads/Hunda Find/`. Duplicate names get a number. Save generated files before changing conversations or closing Hunda Find.
+Ask for an attachment with `hai create a PNG of a mountain lake` or `hai make a CSV of the planets`. Codex runs in a temporary workspace for each request. Image generation depends on your Codex account, and document formats depend on available tools. Click an image thumbnail or **Preview** to enlarge it, then press Esc to return to chat. Click **Open** on any generated file to save it and launch it in the default app. Opening it again reuses the saved copy. Click **Download** under a reply to save a file to `Downloads/HFind/`. Duplicate names get a number. Save generated files before changing conversations or closing HFind.
 
-To ask about your screen, type `hai ` and click the monitor beside **+**. Choose **Select region** and drag a rectangle (Esc cancels), or choose **Entire screen** for all displays. Hunda Find hides while capturing. Click the attached screenshot to review it or **×** to remove it. Enter sends the question and attachments to Codex. Each capture is a single snapshot. Capture again for a changed screen. Screenshots use `grim` and `slurp` on Wayland and are excluded from chat history.
+To ask about your screen, type `hai ` and click the monitor beside **+**. Choose **Select region** and drag a rectangle (Esc cancels), or choose **Entire screen** for all displays. HFind hides while capturing. Click the attached screenshot to review it or **×** to remove it. Enter sends the question and attachments to Codex. Each capture is a single snapshot. Capture again for a changed screen. Screenshots use `grim` and `slurp` on Wayland and are excluded from chat history.
 
 Type `hai ` to open chat. Use **+** or drop files onto the chat to attach them to the next request. Codex can read those files when you send. Press Enter to send, Shift+Enter for a new line, or the square button to stop. The sidebar searches completed chats by message text. Select a chat to continue it or use its trash button to delete it.
 
 Chat text is saved locally in plain JSON under the app data directory (`~/.local/share/glassfind/chats` by default). This includes any file content quoted in a reply. Attachments are temporary. Reattach a file to use it in another request.
 
-Use **History** or Ctrl+H in Files, Calculator, Dictionary, or AI. Files, Calculator, and Dictionary each keep the last 100 distinct successful queries locally in `~/.local/share/glassfind/chats/recents/`, with a path, result, or definition. A query is saved after a short pause or when you use a result. Search the drawer, then click an entry or press Enter to restore it. Use × to remove one entry or **Clear history** to clear the current section. Removing file history leaves your files untouched. Hunda Find does not record Google searches.
+Use **History** or Ctrl+H in Files, Calculator, Dictionary, or AI. Files, Calculator, and Dictionary each keep the last 100 distinct successful queries locally in `~/.local/share/glassfind/chats/recents/`, with a path, result, or definition. A query is saved after a short pause or when you use a result. Search the drawer, then click an entry or press Enter to restore it. Use × to remove one entry or **Clear history** to clear the current section. Removing file history leaves your files untouched. HFind does not record Google searches.
 
 | Key | Action |
 |---|---|
-| Alt+Space | Open or close Hunda Find |
+| Alt+Space | Open or close HFind |
 | ↑ / ↓ | Select |
 | Enter | Open, send query or copy result |
 | Ctrl+Enter | Open the parent folder in Files |

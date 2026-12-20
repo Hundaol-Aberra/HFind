@@ -217,7 +217,7 @@ ApplicationWindow {
     minimumHeight: targetHeight
     maximumHeight: targetHeight
     visible: true
-    title: "Hunda Find"
+    title: "HFind"
     color: "transparent"
 
     Material.theme: theme.light ? Material.Light : Material.Dark

@@ -1,9 +1,9 @@
 [Desktop Entry]
 Type=Application
-Name=Hunda Find
+Name=HFind
 Comment=Search files, Google, AI and calculate
-Name[da]=Hunda Find
-Name[ar]=Hunda Find
+Name[da]=HFind
+Name[ar]=HFind
 Comment[da]=Find filer, søg og regn
 Comment[ar]=ابحث عن الملفات واستخدم الآلة الحاسبة
 Exec=glassfind

@@ -1,5 +1,5 @@
 [Unit]
-Description=Watch Omarchy theme changes for Hunda Find
+Description=Watch Omarchy theme changes for HFind
 
 [Path]
 PathChanged=%h/.local/state/omarchy/current/theme/colors.toml

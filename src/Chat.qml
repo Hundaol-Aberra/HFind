@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Controls.Material
 import QtQuick.Layouts
 import QtQuick.Dialogs as Dialogs
 
@@ -325,12 +326,12 @@ Item {
                         id: card
                         required property var modelData
                         required property int index
-                        width: preview.visible ? Math.min(downloads.width, 460) : downloads.width
+                        width: preview.visible ? Math.min(downloads.width, 550) : downloads.width
                         height: details.height + 20
                         radius: 10
                         color: Qt.alpha(root.ink, .055)
-                        border.color: Qt.alpha(save.hovered || view.hovered ? theme.accent : root.ink,
-                                               save.hovered || view.hovered ? .55 : .16)
+                        border.color: Qt.alpha(save.hovered || launch.hovered || view.hovered ? theme.accent : root.ink,
+                                               save.hovered || launch.hovered || view.hovered ? .55 : .16)
                         RowLayout {
                             id: details
                             x: 10; y: 10
@@ -407,6 +408,20 @@ Item {
                                     imageTitle.text = card.modelData.name
                                     fullImage.source = preview.source
                                     viewer.open()
+                                }
+                            }
+                            Button {
+                                id: launch
+                                objectName: "openButton"
+                                property bool failed: false
+                                text: failed ? qsTr("Retry open") : qsTr("Open")
+                                flat: true
+                                Material.foreground: theme.accent
+                                HandCursor {}
+                                onClicked: {
+                                    if (!save.saved) save.click()
+                                    failed = !!save.saved && !backend.openDownload(save.saved)
+                                    editor.forceActiveFocus()
                                 }
                             }
                             AbstractButton {

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(glassfind LANGUAGES CXX)
+project(glassfind LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -43,3 +43,17 @@ install(FILES share/wordnet/LICENSE DESTINATION ${CMAKE_INSTALL_DATADIR}/license
 install(FILES LICENSE DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/glassfind)
 install(FILES share/glassfind-icon.path share/glassfind-icon.service DESTINATION ${CMAKE_INSTALL_DATADIR}/systemd/user)
 install(PROGRAMS bin/glassfind-icon DESTINATION ${CMAKE_INSTALL_BINDIR})
+
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(Wayland REQUIRED IMPORTED_TARGET wayland-client)
+pkg_get_variable(protocols wayland-protocols pkgdatadir)
+set(protocol "${protocols}/staging/ext-data-control/ext-data-control-v1.xml")
+add_custom_command(OUTPUT data-control.h data-control.c
+  COMMAND wayland-scanner client-header "${protocol}" data-control.h
+  COMMAND wayland-scanner private-code "${protocol}" data-control.c
+  DEPENDS "${protocol}")
+add_executable(glassfind-focus helper/focus.cpp data-control.h data-control.c)
+target_include_directories(glassfind-focus PRIVATE src "${CMAKE_CURRENT_BINARY_DIR}")
+target_link_libraries(glassfind-focus PRIVATE Qt6::Network PkgConfig::Wayland)
+install(TARGETS glassfind-focus RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES share/glassfind-focus.service DESTINATION ${CMAKE_INSTALL_LIBDIR}/systemd/user)

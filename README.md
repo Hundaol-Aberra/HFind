@@ -9,9 +9,11 @@ A keyboard-driven Qt 6 launcher for Omarchy Linux. Search for files, calculate, 
 From a terminal in this project folder, install the build dependencies, run the tests, then install for your user.
 
 ```bash
-sudo pacman -S --needed base-devel cmake qt6-base qt6-declarative qt6-svg fd glib2
+sudo pacman -S --needed base-devel cmake qt6-base qt6-declarative qt6-svg fd glib2 wayland wayland-protocols wl-clipboard
 bin/test
 cmake --install build --prefix "$HOME/.local"
+systemctl --user daemon-reload
+systemctl --user enable --now glassfind-focus.service
 "$HOME/.local/bin/glassfind"
 ```
 
@@ -45,9 +47,15 @@ end)
 
 ## Usage
 
-Type a query and press Enter to search Google in your browser.
+On Hyprland, select text and open HFind before switching windows. The glassfind-focus user service tracks changes to focus and primary selection without reading text. HFind uses wl-paste at launch and copies the result to the regular clipboard. Explicit launch queries take priority. If the helper is unavailable, HFind opens empty.
 
-Type `hdict` or `hcalc` and press Space to enter the section. Type just the word or expression. Use the back arrow or press Backspace in an empty input to return to search.
+Type arithmetic like `6*7` directly to see the hcalc result. Press Enter to copy it or click Google to search for the expression.
+
+Type a query and press Enter to search Google in your browser.
+Drag the search bar to move the window, even with a query entered. Click to position the cursor and use Shift+Arrow to select text.
+
+
+Type `hfile`, `hdict` or `hcalc` and press Space to enter the section. Type just the filename, word or expression. Use the back arrow or press Backspace in an empty input to return to search.
 
 Use `hdict curious` or `hdict ice cream` to look up English words and phrases offline. Use ↑ and ↓ to select a meaning, then press Enter or click to copy the definition. Entries can include IPA pronunciations, usage labels, examples, synonyms and antonyms. Click **Word origin** to expand an etymology when one is available.
 

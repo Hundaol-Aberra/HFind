@@ -58,7 +58,10 @@
   "Synonyms": "مرادفات",
   "TO OPEN FOLDER": "لفتح المجلد",
   "Try 12 * (5 + 3)   ·   Enter to copy": "جرّب ‎12 * (5 + 3)‎   ·   Enter للنسخ",
-  "Type a file name after hfile": "اكتب اسم الملف بعد hfile",
+  "Enter a calculation": "أدخل عملية حسابية",
+  "Type an English word": "اكتب كلمة إنجليزية",
+  "Ask anything": "اسأل عن أي شيء",
+  "Type a file name": "اكتب اسم الملف",
   "Word origin": "أصل الكلمة",
   "hdict word  Look up an English word\n↑ ↓  Select\nEnter  Open, search or copy result\nCtrl+Enter  Open parent folder\nCtrl+L  Select query\nF1 / Ctrl+?  Help\nEsc  Dismiss\nCtrl+W / Ctrl+Q  Close": "hdict word  ابحث عن كلمة إنجليزية\n↑ ↓  تحديد\nEnter  فتح أو بحث أو نسخ النتيجة\nCtrl+Enter  فتح المجلد الأب\nCtrl+L  تحديد النص\nF1 / Ctrl+?  مساعدة\nEsc  إغلاق\nCtrl+W / Ctrl+Q  خروج"
 }

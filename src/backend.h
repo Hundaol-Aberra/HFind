@@ -45,7 +45,7 @@ public:
     QStringList messages;
     bool thinking = false, chatFailed = false;
     explicit Backend(QString root = {}, QString downloads = {}, QString historyPath = {});
-    Q_INVOKABLE void search(QString input);
+    Q_INVOKABLE void search(QString input, bool detectMath = true);
     Q_INVOKABLE void activate(int index, bool reveal = false);
     QString mode = "go", status;
     QStringList rows;

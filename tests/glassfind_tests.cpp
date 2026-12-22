@@ -16,6 +16,7 @@
 #include <QtTest>
 
 #include "backend.h"
+#include "selection.h"
 #include "theme.h"
 #include "translator.h"
 
@@ -174,8 +175,55 @@ class GlassFindTests : public QObject {
 private slots:
     void initTestCase() { QQuickStyle::setStyle("Material"); }
 
+    void selectionExpiresOnWindowChange() {
+        SelectionState state;
+        QVERIFY(!state.available);
+        state.selected(true);
+        state.event("windowtitle>>123");
+        QVERIFY(state.available);
+        state.event("activewindowv2>>456");
+        QVERIFY(!state.available);
+        state.event("activewindowv2>>123");
+        QVERIFY(!state.available);
+        state.selected(true);
+        QVERIFY(state.available);
+        state.selected(false);
+        QVERIFY(!state.available);
+    }
+
+    void primarySelection() {
+        QTemporaryDir dir;
+        const QString program = dir.filePath("clipboard");
+        const QString selection = program + ".selection";
+        const QByteArray script = R"(#!/bin/sh
+if [ "$*" = "--primary --no-newline --type text" ]; then
+    cat "$0.selection"
+else
+    exit 1
+fi
+)";
+        QVERIFY(write(program, script));
+        QVERIFY(QFile::setPermissions(program, QFile::ReadOwner | QFile::ExeOwner | QFile::WriteOwner));
+        QVERIFY(write(selection, "6*7"));
+        QCOMPARE(readPrimarySelection(program), "6*7");
+        QVERIFY(write(selection, "   "));
+        QVERIFY(readPrimarySelection(program).isEmpty());
+        QCOMPARE(QFileInfo(selection).size(), 3);
+        QVERIFY(write(program, "#!/bin/sh\necho stale\nexit 1\n"));
+        QVERIFY(readPrimarySelection(program).isEmpty());
+    }
+
     void arithmetic() {
         Backend b;
+        b.search(" (2 + 3) * 4^2 ");
+        QCOMPARE(b.mode, "calc");
+        QCOMPARE(b.rows, QStringList{"80"});
+        b.search("12.5%"); QCOMPARE(b.rows, QStringList{"0.125"});
+        for (QString query : {"2026", "-42", "2+", "1/0", "2+2 explained"}) {
+            b.search(query);
+            QCOMPARE(b.mode, "go");
+            QCOMPARE(b.rows, QStringList{query});
+        }
         b.search("HCALC (2+3)*4^2"); QCOMPARE(b.rows, QStringList{"80"});
         b.search("hcalc 1/0"); QVERIFY(b.rows.isEmpty());
         b.search("hcalc 2+"); QVERIFY(b.rows.isEmpty());
@@ -519,25 +567,31 @@ private slots:
         QVERIFY(bar);
         QTRY_COMPARE(bar->size(), QSizeF(window->size()));
         // Offscreen has no compositor, so verify the gesture reaches the move handler.
+        auto drag = [&](const char *name, QPoint start) {
+            auto *handler = window->findChild<QObject *>(name);
+            QVERIFY(handler);
+            QTest::mousePress(window, Qt::LeftButton, {}, start);
+            QTest::mouseMove(window, start + QPoint(40, 0));
+            QTest::mouseMove(window, start + QPoint(50, 0));
+            const bool activated = handler->property("active").toBool();
+            QTest::mouseRelease(window, Qt::LeftButton, {}, start + QPoint(50, 0));
+            QVERIFY(activated);
+        };
         if (QGuiApplication::platformName() == "offscreen") {
-            auto drag = [&](const char *name, QPoint start) {
-                auto *handler = window->findChild<QObject *>(name);
-                QVERIFY(handler);
-                QTest::mousePress(window, Qt::LeftButton, {}, start);
-                QTest::mouseMove(window, start + QPoint(40, 0));
-                QTest::mouseMove(window, start + QPoint(50, 0));
-                const bool activated = handler->property("active").toBool();
-                QTest::mouseRelease(window, Qt::LeftButton, {}, start + QPoint(50, 0));
-                QVERIFY(activated);
-            };
             drag("barDrag", QPoint(30, 32));
-            drag("placeholderDrag", QPoint(145, 32));
+            drag("queryDrag", QPoint(145, 32));
+            for (char key : QByteArray("example")) QTest::keyClick(window, key);
+            drag("queryDrag", QPoint(85, 32));
+            QCOMPARE(query->property("text").toString(), QString("example"));
+            QTest::keyClick(window, Qt::Key_A, Qt::ControlModifier);
+            QTest::keyClick(window, Qt::Key_Backspace);
         }
         QTest::keyClick(window, Qt::Key_F1);
         QTRY_VERIFY(window->height() > 64);
         QTest::keyClick(window, Qt::Key_Escape);
         QTRY_COMPARE(window->height(), 64);
         for (char key : QByteArray("hfile x")) QTest::keyClick(window, key);
+        QCOMPARE(query->property("text").toString(), "x");
         QTRY_COMPARE(window->minimumHeight(), 470);
         QTRY_COMPARE(window->height(), 470);
         QTRY_COMPARE(bar->mapToScene(QPointF(bar->width() / 2, 0)), QPointF(window->width() / 2., 0));
@@ -610,13 +664,28 @@ echo "$2" >> "$0.args"
                           Qt::NoButton, Qt::NoModifier, Qt::NoScrollPhase, false);
         const auto before = list->property("contentY").toReal();
         QCoreApplication::sendEvent(window, &wheel);
-        QTRY_VERIFY(list->property("contentY").toReal() > before);
-        QTRY_COMPARE(list->property("contentY").toReal(), before + 84);
+        QCOMPARE(list->property("contentY").toReal(), before + 132);
+        QWheelEvent touchpad(center, window->mapToGlobal(center.toPoint()), QPoint(0, 10), QPoint(0, 12),
+                             Qt::NoButton, Qt::NoModifier, Qt::ScrollUpdate, false);
+        QCoreApplication::sendEvent(window, &touchpad);
+        QCOMPARE(list->property("contentY").toReal(), before + 112);
         QTest::keyClick(window, Qt::Key_L, Qt::ControlModifier);
+        QTest::keyClick(window, Qt::Key_Backspace);
+        QCOMPARE(query->property("text").toString(), QString());
+        QCOMPARE(backend.mode, "file");
         QTest::keyClick(window, Qt::Key_Backspace);
         QTRY_COMPARE(window->maximumHeight(), 64);
         QTRY_COMPARE(window->height(), 64);
-        for (const auto &keyword : {QByteArray("hcalc"), QByteArray("hdict")}) {
+        for (char key : QByteArray("3*8")) QTest::keyClick(window, key);
+        QTRY_COMPARE(window->height(), 360);
+        QTest::keyClick(window, Qt::Key_Return);
+        QCOMPARE(QGuiApplication::clipboard()->text(), "24");
+        QTest::keyClick(window, Qt::Key_X);
+        QCOMPARE(backend.mode, "go");
+        QTRY_COMPARE(window->height(), 64);
+        QTest::keyClick(window, Qt::Key_L, Qt::ControlModifier);
+        QTest::keyClick(window, Qt::Key_Backspace);
+        for (const auto &keyword : {QByteArray("hfile"), QByteArray("hcalc"), QByteArray("hdict")}) {
             for (char key : keyword) QTest::keyClick(window, key);
             QCOMPARE(window->height(), 64);
             QTest::keyClick(window, Qt::Key_Space);
@@ -711,7 +780,7 @@ printf 'hello' > notes.txt
 cp "$0.png" z.png
 ln -s notes.txt skip.txt
 sleep 0.6
-echo '{"type":"item.completed","item":{"type":"agent_message","text":"42"}}'
+echo '{"type":"item.completed","item":{"type":"agent_message","text":"6 × 7 = 42"}}'
 )"));
         QVERIFY(QFile::setPermissions(agent, QFile::ReadOwner | QFile::ExeOwner));
         auto *ai = item(window->contentItem(), "aiButton");
@@ -729,6 +798,25 @@ echo '{"type":"item.completed","item":{"type":"agent_message","text":"42"}}'
         QVERIFY(thinkingSmile && !thinkingSmile->isVisible());
         auto *editor = item(window->contentItem(), "composer");
         QTRY_VERIFY(editor && editor->hasActiveFocus());
+        if (QGuiApplication::platformName() == "offscreen") {
+            const auto center = editor->mapToScene(editor->boundingRect().center()).toPoint();
+            const auto padding = center - QPoint(0, 25);
+            QTest::mouseMove(window, padding);
+            QTRY_COMPARE(window->cursor().shape(), Qt::OpenHandCursor);
+            drag("composerDrag", padding);
+            const auto draft = editor->property("text").toString();
+            editor->setProperty("text", "");
+            QTest::mouseMove(window, center);
+            QTRY_COMPARE(window->cursor().shape(), Qt::OpenHandCursor);
+            drag("composerDrag", center);
+            QTest::keyClick(window, Qt::Key_X);
+            QTest::mouseMove(window, center);
+            QTRY_COMPARE(window->cursor().shape(), Qt::OpenHandCursor);
+            drag("composerDrag", center);
+            QCOMPARE(editor->property("text").toString(), QString("x"));
+            editor->setProperty("text", draft);
+            editor->setProperty("cursorPosition", int(draft.size()));
+        }
         QVERIFY(backend.attach(QUrl::fromLocalFile(dir.filePath("codex.png"))));
         QVERIFY(backend.attach(QUrl::fromLocalFile(dir.filePath("Documents/example.txt"))));
         QVERIFY(!backend.attach(QUrl("https://example.com")));
@@ -803,7 +891,10 @@ cp "$(dirname "$0")/codex.png" "$1"
         QFile flags(agent + ".flags");
         QVERIFY(flags.open(QIODevice::ReadOnly));
         QCOMPARE(flags.readAll().count("--image"), 2);
-        QCOMPARE(backend.messages.last(), "42");
+        QCOMPARE(backend.messages.last(), "6 × 7 = 42");
+        auto *reply = item(window->contentItem(), "assistantReply");
+        QTRY_VERIFY(reply && reply->property("equation").toBool());
+        QCOMPARE(reply->property("length").toInt(), 10);
         QCOMPARE(backend.attachments.value("1").toList().size(), 3);
         QTRY_VERIFY(item(window->contentItem(), "downloadButton"));
         QTRY_VERIFY(item(window->contentItem(), "attachmentPreview"));
@@ -857,6 +948,7 @@ cp "$(dirname "$0")/codex.png" "$1"
         QFile prompt(agent + ".args");
         QVERIFY(prompt.open(QIODevice::ReadOnly));
         const auto history = prompt.readAll();
+        QVERIFY(history.contains("separate numbered line"));
         QVERIFY(history.contains("6*7 please") && history.contains("42") && history.contains("why"));
         auto *newChat = item(window->contentItem(), "newChat");
         QVERIFY(newChat && newChat->isVisible());

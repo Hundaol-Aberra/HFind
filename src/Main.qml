@@ -10,7 +10,8 @@ ApplicationWindow {
     width: 700
     property string toolMode: ""
     readonly property bool inTool: toolMode !== ""
-    readonly property bool expanded: inTool || chatting || backend.mode === "file"
+    readonly property bool autoCalc: backend.mode === "calc" && backend.rows.length > 0 && !inTool
+    readonly property bool expanded: autoCalc || inTool || chatting
         || (backend.mode === "go" && backend.status === "error" && field.text.trim().length > 0)
     readonly property int targetHeight: expanded ? (backend.mode === "ai" ? 560 : (backend.mode === "file" || backend.mode === "dict") ? 470 : 360)
                                        : help.visible ? Math.max(320, scaled(260)) : 64
@@ -131,16 +132,13 @@ ApplicationWindow {
     }
 
     component SmoothList: ListView {
-        id: view
+        id: resultList
         pixelAligned: false
         flickDeceleration: 1800
         maximumFlickVelocity: 3200
         boundsBehavior: Flickable.StopAtBounds
         highlightMoveDuration: 160
         highlightMoveVelocity: -1
-        onDraggingChanged: if (dragging) glide.stop()
-        onModelChanged: glide.stop()
-        onCurrentIndexChanged: glide.stop()
 
         ScrollBar.vertical: ScrollBar {
             id: rail
@@ -150,55 +148,26 @@ ApplicationWindow {
             leftPadding: 6
             rightPadding: 2
             background: null
-            onPressedChanged: if (pressed) glide.stop()
             contentItem: Rectangle {
                 objectName: "scrollThumb"
                 color: Qt.alpha(theme.foreground, .45)
-                opacity: rail.size < 1 ? (rail.active || rail.hovered || glide.running ? 1 : .55) : 0
+                opacity: rail.size < 1 ? (rail.active || rail.hovered || wheel.active ? 1 : .55) : 0
                 Behavior on opacity { NumberAnimation { duration: 150 } }
             }
         }
 
-        NumberAnimation {
-            id: glide
-            target: view
-            property: "contentY"
-            duration: 210
-            easing.type: Easing.OutCubic
-        }
-        WheelHandler {
-            target: null
-            acceptedDevices: PointerDevice.Mouse
-            onWheel: event => {
-                // Leave continuous trackpad motion to Qt and ease discrete wheel steps.
-                if (event.pixelDelta.y || !event.angleDelta.y || view.contentHeight <= view.height) {
-                    glide.stop()
-                    event.accepted = false
-                    return
-                }
-                event.accepted = true
-                const step = -event.angleDelta.y * win.scaled(84) / 120
-                const start = glide.running && (glide.to - view.contentY) * step > 0
-                    ? glide.to : view.contentY
-                glide.stop()
-                view.cancelFlick()
-                glide.from = view.contentY
-                glide.to = Math.max(view.originY, Math.min(start + step,
-                    view.originY + view.contentHeight - view.height))
-                glide.start()
-            }
-        }
+        SmoothWheel { id: wheel; view: resultList }
     }
 
     property string restoredResult: ""
     readonly property bool chatting: backend.mode === "ai" && /^\s*hai\s/i.test(field.text)
-    // Keep the command outside the editable text in calculator and dictionary mode.
-    function setQuery(input) {
-        const command = /^\s*h(calc|dict)\s+/i.exec(input)
+    // Keep the command outside the editable text in file, calculator and dictionary modes.
+    function setQuery(input, detectMath = true) {
+        const command = /^\s*h(file|calc|dict)\s+/i.exec(input)
         toolMode = command ? command[1].toLowerCase() : ""
         field.text = command ? input.slice(command[0].length) : input
         field.cursorPosition = field.length
-        backend.search(input)
+        backend.search(input, detectMath)
         if (!chatting) field.forceActiveFocus()
     }
     function leaveTool() {
@@ -309,17 +278,18 @@ ApplicationWindow {
                         color: theme.foreground
                         selectionColor: theme.accent
                         selectedTextColor: theme.accentForeground
-                        selectByMouse: true
+                        selectByMouse: false
+                        WindowDrag { objectName: "queryDrag" }
                         text: initialQuery
                         Component.onCompleted: win.setQuery(initialQuery)
                         onTextEdited: {
                             win.restoredResult = ""
-                            if (/^\s*h(calc|dict)\s/i.test(text) || (win.inTool && /^\s*h(ai|file)\s/i.test(text)))
+                            if (/^\s*h(file|calc|dict)\s/i.test(text) || (win.inTool && /^\s*hai\s/i.test(text)))
                                 win.setQuery(text)
                             else backend.search(win.inTool ? "h" + win.toolMode + " " + text : text)
                         }
                         onAccepted: {
-                            if (!win.inTool && /^(ai|dict|calc)$/.test(backend.mode))
+                            if (!win.inTool && !win.autoCalc && /^(ai|file|dict|calc)$/.test(backend.mode))
                                 win.setQuery("h" + backend.mode + " ")
                             else backend.activate(backend.mode === "go" ? 0 : list.currentIndex)
                         }
@@ -337,8 +307,10 @@ ApplicationWindow {
                         Keys.onUpPressed: list.decrementCurrentIndex()
                         Label {
                             visible: !field.text && !field.preeditText
-                            WindowDrag { objectName: "placeholderDrag" }
-                            text: win.inTool ? "h" + win.toolMode : qsTr("Search Google or type hfile, hai, hcalc, hdict")
+                            text: win.toolMode === "file" ? qsTr("Type a file name")
+                                : win.toolMode === "calc" ? qsTr("Enter a calculation")
+                                : win.toolMode === "dict" ? qsTr("Type an English word")
+                                : qsTr("Search Google or type hfile, hai, hcalc, hdict")
                             opacity: .65
                             font: field.font
                             width: parent.width
@@ -347,7 +319,7 @@ ApplicationWindow {
                     }
                     SectionHistory {
                         id: recents
-                        visible: win.inTool || backend.mode === "file"
+                        visible: win.inTool
                         onDismissed: field.forceActiveFocus()
                         onRestore: (query, result) => {
                             win.restoredResult = result
@@ -422,7 +394,7 @@ ApplicationWindow {
                                 backend.flushRecent()
                                 win.restoredResult = ""
                                 const query = win.chatting ? panel.draft : win.inTool ? field.text : field.text.replace(/^\s*h(file|ai|calc|dict)(?:\s+|$)/i, "")
-                                win.setQuery(modelData === "go" ? query : "h" + modelData + " " + query)
+                                win.setQuery(modelData === "go" ? query : "h" + modelData + " " + query, modelData !== "go")
                             }
                         }
                     }
@@ -457,7 +429,7 @@ ApplicationWindow {
                     : backend.mode === "calc" ? qsTr("Try 12 * (5 + 3)   ·   Enter to copy")
                     : backend.mode === "go" ? qsTr("Enter to search Google")
                     : backend.rows.length ? qsTr("Enter to open   ·   Ctrl+Enter for parent folder")
-                    : qsTr("Type a file name after hfile")
+                    : qsTr("Type a file name")
             }
             SmoothList {
                 id: list

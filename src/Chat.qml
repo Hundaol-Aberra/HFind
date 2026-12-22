@@ -97,6 +97,11 @@ Item {
         function onChatChanged() { Qt.callLater(() => chat.positionViewAtEnd()) }
         function onHistoryError() { root.tell(qsTr("Could not save chat")) }
     }
+    component WindowDrag: DragHandler {
+        target: null
+        acceptedButtons: Qt.LeftButton
+        onActiveChanged: if (active) root.Window.window.startSystemMove()
+    }
     component HandCursor: HoverHandler {
         enabled: parent && parent.enabled
         cursorShape: Qt.PointingHandCursor
@@ -192,6 +197,8 @@ Item {
     }
     RowLayout {
         id: header
+        WindowDrag {}
+        HoverHandler { cursorShape: Qt.OpenHandCursor }
         width: parent.width
         spacing: 6
         Label {
@@ -253,7 +260,6 @@ Item {
         Item {
             Layout.fillWidth: !status.visible
             Layout.fillHeight: true
-            DragHandler { target: null; onActiveChanged: if (active) root.Window.window.startSystemMove() }
         }
         IconButton { glyph: "history"; objectName: "historyButton"; hint: qsTr("Chat history"); onClicked: drawer.open() }
         Button {
@@ -272,6 +278,7 @@ Item {
     }
     ListView {
         id: chat
+        SmoothWheel { view: chat }
         visible: !root.empty
         anchors.top: header.bottom
         anchors.topMargin: 8
@@ -302,11 +309,21 @@ Item {
                     width: parent.width - 2*x
                     readOnly: true
                     selectByMouse: true
-                    textFormat: TextEdit.PlainText
+                    objectName: mine ? "" : "assistantReply"
+                    readonly property string firstLine: modelData.split("\n", 1)[0]
+                    readonly property bool equation: !mine && firstLine.length <= 140
+                        && /[=≈]/.test(firstLine) && /[0-9]/.test(firstLine)
+                    textFormat: equation ? TextEdit.RichText : TextEdit.PlainText
+                    function escapeText(value) {
+                        return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+                    }
                     wrapMode: TextEdit.Wrap
                     font.pixelSize: 16
                     color: root.ink
-                    text: modelData
+                    text: equation
+                        ? "<b>" + escapeText(firstLine) + "</b>"
+                          + escapeText(modelData.slice(firstLine.length)).replace(/\n/g, "<br>")
+                        : modelData
                 }
             }
             IconButton {
@@ -460,6 +477,11 @@ Item {
     }
     Rectangle {
         id: composer
+        WindowDrag { objectName: "composerDrag" }
+        Item {
+            anchors.fill: parent
+            HoverHandler { cursorShape: Qt.OpenHandCursor }
+        }
         radius: 10
         parent: root.bar
         width: parent.width
@@ -514,6 +536,7 @@ Item {
         }
         ScrollView {
             id: input
+            SmoothWheel { view: input.contentItem }
             x: 50; y: (parent.height-height + (chips.visible ? 42 : 0))/2
             width: parent.width-184
             height: Math.min(126, Math.max(27,editor.contentHeight+4))
@@ -521,6 +544,8 @@ Item {
             contentWidth: availableWidth
             TextArea {
                 id: editor
+                HoverHandler { cursorShape: Qt.OpenHandCursor }
+                selectByMouse: false
                 objectName: "composer"
                 leftPadding: 0
                 rightPadding: 0
@@ -533,7 +558,7 @@ Item {
                 placeholderTextColor: root.muted
                 Label {
                     visible: !editor.text.length && !editor.preeditText.length
-                    text: "hai"
+                    text: qsTr("Ask anything")
                     font: editor.font
                     color: root.muted
                 }
@@ -639,6 +664,7 @@ Item {
             }
             ListView {
                 id: results
+                SmoothWheel { view: results }
                 Layout.fillWidth: true; Layout.fillHeight: true
                 clip: true
                 model: backend.history.filter(c => c.turns.join(" ").toLowerCase().includes(filter.text.toLowerCase()))

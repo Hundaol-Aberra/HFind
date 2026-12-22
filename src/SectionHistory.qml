@@ -115,6 +115,7 @@ ToolButton {
             }
             ListView {
                 id: results
+                SmoothWheel { view: results }
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 clip: true

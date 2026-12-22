@@ -3,6 +3,7 @@
         <file alias="wordnet/english.bin">../share/wordnet/english.bin</file>
         <file alias="wordnet/index.json">../share/wordnet/index.json</file>
         <file alias="wordnet/LICENSE">../share/wordnet/LICENSE</file>
+        <file>SmoothWheel.qml</file>
         <file>SectionHistory.qml</file>
         <file>Chat.qml</file>
         <file alias="Main.qml">Main.qml</file>

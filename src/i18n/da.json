@@ -58,7 +58,10 @@
   "Synonyms": "Synonymer",
   "TO OPEN FOLDER": "FOR AT ÅBNE MAPPEN",
   "Try 12 * (5 + 3)   ·   Enter to copy": "Prøv 12 * (5 + 3)   ·   Enter for at kopiere",
-  "Type a file name after hfile": "Skriv et filnavn efter hfile",
+  "Enter a calculation": "Indtast et regnestykke",
+  "Type an English word": "Skriv et engelsk ord",
+  "Ask anything": "Spørg om hvad som helst",
+  "Type a file name": "Skriv et filnavn",
   "Word origin": "Ordets oprindelse",
   "hdict word  Look up an English word\n↑ ↓  Select\nEnter  Open, search or copy result\nCtrl+Enter  Open parent folder\nCtrl+L  Select query\nF1 / Ctrl+?  Help\nEsc  Dismiss\nCtrl+W / Ctrl+Q  Close": "hdict word  Slå et engelsk ord op\n↑ ↓  Vælg\nEnter  Åbn, søg eller kopiér resultat\nCtrl+Enter  Åbn overordnet mappe\nCtrl+L  Markér søgning\nF1 / Ctrl+?  Hjælp\nEsc  Luk visning\nCtrl+W / Ctrl+Q  Afslut"
 }

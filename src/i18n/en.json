@@ -58,7 +58,10 @@
   "Synonyms": "Synonyms",
   "TO OPEN FOLDER": "TO OPEN FOLDER",
   "Try 12 * (5 + 3)   ·   Enter to copy": "Try 12 * (5 + 3)   ·   Enter to copy",
-  "Type a file name after hfile": "Type a file name after hfile",
+  "Enter a calculation": "Enter a calculation",
+  "Type an English word": "Type an English word",
+  "Ask anything": "Ask anything",
+  "Type a file name": "Type a file name",
   "Word origin": "Word origin",
   "hdict word  Look up an English word\n↑ ↓  Select\nEnter  Open, search or copy result\nCtrl+Enter  Open parent folder\nCtrl+L  Select query\nF1 / Ctrl+?  Help\nEsc  Dismiss\nCtrl+W / Ctrl+Q  Close": "hdict word  Look up an English word\n↑ ↓  Select\nEnter  Open, search or copy result\nCtrl+Enter  Open parent folder\nCtrl+L  Select query\nF1 / Ctrl+?  Help\nEsc  Dismiss\nCtrl+W / Ctrl+Q  Close"
 }

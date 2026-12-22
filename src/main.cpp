@@ -1,7 +1,10 @@
 
+#include <QClipboard>
 #include <QGuiApplication>
+#include "selection.h"
 #include <QIcon>
 #include <QProcess>
+#include <QRegularExpression>
 #include <QKeySequence>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
@@ -52,7 +55,20 @@ int main(int argc, char *argv[]) {
     engine.rootContext()->setContextProperty("translator", &translator);
     engine.rootContext()->setContextProperty("theme", &theme);
     engine.rootContext()->setContextProperty("backend", &backend);
-    engine.rootContext()->setContextProperty("initialQuery", app.arguments().mid(1).join(" "));
+    QString query = app.arguments().mid(1).join(" ");
+    if (app.arguments().size() == 1 && app.platformName().startsWith("wayland")) {
+        const QString selection = currentSelection();
+        if (!selection.isEmpty()) {
+            query = selection.trimmed();
+            query.replace(QRegularExpression(R"([\r\n\t]+)"), " ");
+            // Wayland needs a focused client to set the regular clipboard.
+            QObject::connect(&app, &QGuiApplication::focusWindowChanged, &app,
+                             [selection](QWindow *window) {
+                if (window) QGuiApplication::clipboard()->setText(selection);
+            }, Qt::SingleShotConnection);
+        }
+    }
+    engine.rootContext()->setContextProperty("initialQuery", query);
     engine.load(QUrl("qrc:/Main.qml"));
     if (engine.rootObjects().isEmpty())
         return 1;

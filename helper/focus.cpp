@@ -1,3 +1,4 @@
+#include <QDebug>
 #include <QCoreApplication>
 #include <QLocalServer>
 #include <QLocalSocket>
@@ -63,7 +64,10 @@ int main(int argc, char **argv) {
 
     QLocalServer server;
     QLocalServer::removeServer(selectionSocket());
-    if (!server.listen(selectionSocket())) return 1;
+    if (!server.listen(selectionSocket())) {
+        qWarning() << "Cannot listen on" << selectionSocket() << server.errorString();
+        return 1;
+    }
     QObject::connect(&server, &QLocalServer::newConnection, [&] {
         auto client = server.nextPendingConnection();
         if (!client) return;

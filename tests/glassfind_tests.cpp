@@ -175,6 +175,11 @@ class GlassFindTests : public QObject {
 private slots:
     void initTestCase() { QQuickStyle::setStyle("Material"); }
 
+    void selectionSocketFitsLongSessionPath() {
+        const QString directory = "/run/user/1000/hypr/" + QString(62, QChar('a'));
+        QVERIFY(selectionSocket(directory).toUtf8().size() < 107);
+    }
+
     void selectionExpiresOnWindowChange() {
         SelectionState state;
         QVERIFY(!state.available);

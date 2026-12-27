@@ -4,7 +4,8 @@
 inline QString hyprDirectory() {
     return qEnvironmentVariable("XDG_RUNTIME_DIR") + "/hypr/" + qEnvironmentVariable("HYPRLAND_INSTANCE_SIGNATURE");
 }
-inline QString selectionSocket() { return hyprDirectory() + "/glassfind-selection.sock"; }
+// Long Hyprland instance IDs leave little room in the Unix socket path.
+inline QString selectionSocket(const QString &directory = hyprDirectory()) { return directory + "/hfind.sock"; }
 
 struct SelectionState {
     bool available = false;

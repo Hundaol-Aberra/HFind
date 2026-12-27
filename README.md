@@ -2,7 +2,7 @@
 
 A keyboard-driven Qt 6 launcher for Omarchy Linux. Search for files, calculate, look up words offline, search Google, and ask Codex about files or screenshots.
 
-![HFind calculating an expression](preview.png)
+![HFind search bar](preview.png)
 
 ## Install on Omarchy
 
@@ -16,6 +16,8 @@ systemctl --user daemon-reload
 systemctl --user enable --now glassfind-focus.service
 "$HOME/.local/bin/glassfind"
 ```
+
+If you’re upgrading, run `systemctl --user restart glassfind-focus.service` after installation so the selection helper uses the updated socket path.
 
 The executable and desktop ID are `glassfind` for compatibility. Keep the installed data folder alongside the executable under the same prefix. Both dictionaries ship in this repository.
 

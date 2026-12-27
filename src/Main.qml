@@ -186,7 +186,8 @@ ApplicationWindow {
     minimumHeight: targetHeight
     maximumHeight: targetHeight
     visible: true
-    title: "HFind"
+    // Hyprland disables full-window blur while the edges are transparent.
+    title: reveal.phase < 0.86 ? "HFind — Transition" : "HFind"
     color: "transparent"
 
     Material.theme: theme.light ? Material.Light : Material.Dark
@@ -199,7 +200,7 @@ ApplicationWindow {
     readonly property color highlight: theme.accent
     readonly property color emphasis: Qt.tint(theme.foreground, Qt.alpha(theme.accent, .32))
 
-    Shortcut { sequence: "Ctrl+Q"; onActivated: Qt.quit() }
+    Shortcut { sequence: "Ctrl+Q"; onActivated: win.close() }
     Shortcut { sequence: "Ctrl+W"; onActivated: win.close() }
     Shortcut { sequence: "Esc"; enabled: !help.visible && !panel.previewOpen && !recents.opened; onActivated: win.close() }
     Shortcut { sequence: "F1"; onActivated: help.visible ? help.close() : help.open() }
@@ -208,13 +209,59 @@ ApplicationWindow {
     Shortcut { sequence: "Ctrl+H"; enabled: recents.visible && !recents.opened; onActivated: recents.showHistory() }
     Shortcut { sequence: "Ctrl+Return"; enabled: !win.chatting && !recents.opened; onActivated: backend.activate(list.currentIndex, true) }
 
+    property bool closingNow: false
+    onClosing: event => {
+        if (!visible || reveal.phase <= 0) return
+        event.accepted = false
+        if (closingNow) return
+        closingNow = true
+        opening.stop()
+        closingMotion.start()
+    }
+
+    Item {
+        id: reveal
+        objectName: "elasticReveal"
+        anchors.centerIn: parent
+        height: parent.height
+        // Reverse the same curve, even if dismissed partway through opening.
+        property real phase: 0
+        readonly property real progress: {
+            if (phase < 0.63) return (1 - Math.cos(Math.PI * phase / 0.63)) / 2
+            if (phase >= 0.86) return 1
+            const bounce = Math.sin(Math.PI * (phase - 0.63) / 0.23)
+            return 1 - 0.028 * bounce * bounce
+        }
+        // Keep text on whole pixels and both edges equally far from center.
+        width: Math.max(0, parent.width - 2 * Math.round(parent.width * (1 - progress) / 2))
+        clip: phase < 1
+        opacity: Math.min(1, phase * 5)
+        NumberAnimation on phase {
+            id: opening
+            from: 0
+            to: 1
+            duration: 215
+        }
+        NumberAnimation {
+            id: closingMotion
+            target: reveal
+            property: "phase"
+            to: 0
+            duration: Math.round(185 * reveal.phase)
+            onFinished: win.close()
+        }
+    }
+
     Rectangle {
-        anchors.fill: parent
+        parent: reveal
+        anchors.centerIn: parent
+        width: win.width
+        height: win.height
         LayoutMirroring.enabled: win.rightToLeft
         LayoutMirroring.childrenInherit: true
         radius: (win.chatting || win.inTool) ? 10 : 0
         // Leave the backdrop translucent for Hyprland's compositor blur.
-        color: Qt.alpha(theme.background, .66)
+        color: Qt.alpha(theme.background, .66 + .28 * Math.min(1, (1 - reveal.phase) / .14))
         border.width: win.expanded ? 1 : 0
         border.color: Qt.alpha(theme.foreground, .24)
         ColumnLayout {

@@ -48,7 +48,6 @@ int main(int argc, char *argv[]) {
     refreshIcon();
     Backend backend;
     QObject::connect(&app, &QCoreApplication::aboutToQuit, &backend, &Backend::flushRecent);
-    QObject::connect(&backend, &Backend::filesOpened, &app, &QCoreApplication::quit);
 
     QQmlApplicationEngine engine;
     QObject::connect(&translator, &Translator::changed, &engine, &QQmlEngine::retranslate);
@@ -73,10 +72,13 @@ int main(int argc, char *argv[]) {
     if (engine.rootObjects().isEmpty())
         return 1;
 
+    auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first());
+    QObject::connect(&backend, &Backend::filesOpened, window, &QWindow::close);
+    QObject::connect(&backend, &Backend::closeRequested, window, &QWindow::close);
+
     // Hyprland keeps a floating window centered during a client resize.
     // Offset half the height change after the new frame has been committed.
     if (app.platformName().startsWith("wayland") && !qEnvironmentVariableIsEmpty("HYPRLAND_INSTANCE_SIGNATURE")) {
-        auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first());
         QObject::connect(window, &QQuickWindow::frameSwapped, window,
                          [window, previous = window->height()]() mutable {
             const int height = window->height();

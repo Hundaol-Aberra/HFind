@@ -541,7 +541,22 @@ fi
         QVERIFY(!engine.rootObjects().isEmpty());
         auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first());
         QVERIFY(window);
+        auto *reveal = item(window->contentItem(), "elasticReveal");
+        QVERIFY(reveal);
+        QVERIFY(reveal->clip());
+        QCOMPARE(window->width(), 700);
+        QVERIFY(reveal->width() < window->width());
+        QObject observer;
+        bool recoiled = false;
+        connect(reveal, &QQuickItem::widthChanged, &observer, [&, previous = qreal(0)]() mutable {
+            if (reveal->width() < previous) recoiled = true;
+            previous = reveal->width();
+        });
         QVERIFY(QTest::qWaitForWindowExposed(window));
+        QTRY_VERIFY(recoiled);
+        QTRY_VERIFY(!reveal->clip());
+        QTRY_COMPARE(window->width(), 700);
+        QCOMPARE(reveal->size(), QSizeF(window->size()));
         window->requestActivate();
         QVERIFY(QTest::qWaitForWindowActive(window));
 
@@ -1018,6 +1033,11 @@ cp "$(dirname "$0")/codex.png" "$1"
         QCOMPARE(editor->property("text").toString(), "hello");
         QTest::keyClick(window, Qt::Key_Return, Qt::ShiftModifier);
         QCOMPARE(editor->property("text").toString(), "hello\n");
+        window->close();
+        QVERIFY(window->isVisible());
+        QTRY_VERIFY(!window->isVisible());
+        QCOMPARE(window->width(), 700);
+        QCOMPARE(reveal->property("progress").toReal(), 0.0);
         QVERIFY2(warnings.isEmpty(), qPrintable(warnings.join('\n')));
         QCoreApplication::removeTranslator(&translator);
     }

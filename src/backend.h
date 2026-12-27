@@ -53,6 +53,7 @@ public:
     QVariantList meanings;
 signals:
     void filesOpened();
+    void closeRequested();
     void changed();
     void chatChanged();
     void submitted();

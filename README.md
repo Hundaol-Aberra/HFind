@@ -6,46 +6,114 @@ A keyboard-driven Qt 6 launcher for Omarchy Linux. Search for files, calculate, 
 
 ## Install on Omarchy
 
-From a terminal in this project folder, install the build dependencies, run the tests, then install for your user.
+These instructions assume an Omarchy desktop with Hyprland’s Lua configuration. Run the commands in a terminal as your normal user. Only the package installation needs `sudo`. If you already have HFind, skip to [Update HFind](#update-hfind).
+
+### 1. Install dependencies
 
 ```bash
-sudo pacman -S --needed base-devel cmake qt6-base qt6-declarative qt6-svg fd glib2 wayland wayland-protocols wl-clipboard
-bin/test
-cmake --install build --prefix "$HOME/.local"
+sudo pacman -S --needed git base-devel cmake qt6-base qt6-declarative qt6-svg \
+  wayland wayland-protocols wl-clipboard fd glib2
+```
+
+### 2. Download HFind
+
+```bash
+mkdir -p ~/Projects
+cd ~/Projects
+git clone https://github.com/Hundaol-Aberra/HFind.git
+cd HFind
+```
+
+Both offline dictionaries are included.
+
+### 3. Build, test and install
+
+```bash
+bin/test && cmake --install build --prefix "$HOME/.local"
+```
+
+`bin/test` builds HFind and runs the tests. The install runs only if the tests pass. Look for `100% tests passed` followed by the installed files. Keep the executable and dictionaries under the same prefix.
+
+### 4. Start the selection helper
+
+```bash
 systemctl --user daemon-reload
 systemctl --user enable --now glassfind-focus.service
-"$HOME/.local/bin/glassfind"
+systemctl --user is-active glassfind-focus.service
 ```
 
-If you’re upgrading, run `systemctl --user restart glassfind-focus.service` after installation so the selection helper uses the updated socket path.
+Expect `active`. This helper lets HFind use text selected in the current window. Without it, you can still type queries. HFind keeps the name `glassfind` for its executable, service prefix and desktop ID.
 
-The executable and desktop ID are `glassfind` for compatibility. Keep the installed data folder alongside the executable under the same prefix. Both dictionaries ship in this repository.
+### 5. Try the launcher
 
-- File search uses `fd`. Files open through `gio` and folders through Folio.
-- AI chat requires the Codex CLI on your PATH, signed in to your own account. The tests simulate Codex.
-- Screen capture requires a compatible Wayland compositor, `grim`, and `slurp`.
+```bash
+"$HOME/.local/bin/glassfind" '6*7'
+```
 
-## Optional Alt+Space shortcut
+You should see **42**. Press **Esc** to close. Run `command -v glassfind` and check that it points to `~/.local/bin/glassfind`. If the command is missing, add `~/.local/bin` to your desktop session’s PATH and sign out and back in before setting up the shortcut.
 
-On Omarchy with Lua configuration, make sure `~/.local/bin` is on your session PATH. Add this rule to `~/.config/hypr/hyprland.lua` after Omarchy loads.
+### 6. Configure the opening and closing animation
+
+Add these rules to `~/.config/hypr/hyprland.lua` after Omarchy loads. Replace any older HFind window rules. The first rule lets HFind handle the animation. The second keeps the desktop blur from covering the transparent edges during the center-out reveal and reverse close.
 
 ```lua
-o.window("^glassfind$", { float = true, center = true })
+o.window("^glassfind$", { float = true, center = true, no_anim = true, border_size = 0, no_shadow = true })
+o.window({ class = "^glassfind$", title = "^HFind — Transition.*" }, { no_blur = true })
 ```
 
-To replace the current Alt+Space binding, add the following to `~/.config/hypr/bindings.lua` and reload Hyprland.
+### 7. Bind Alt+Space
+
+This replaces the existing **Alt+Space** action. Add this block to `~/.config/hypr/bindings.lua`, replacing any older HFind binding. It toggles HFind on the current workspace or the visible scratchpad.
 
 ```lua
 o.rebind("ALT + SPACE", "HFind", function()
+  local special = hl.get_active_special_workspace()
+  local scratchpad = special and special.name == "special:scratchpad"
+  local active = scratchpad and special or hl.get_active_workspace()
   for _, window in ipairs(hl.get_windows()) do
-    if window.class == "glassfind" then
+    if window.class == "glassfind" and active and window.workspace and window.workspace.id == active.id then
       hl.dispatch(hl.dsp.window.close({ window = window }))
       return
     end
   end
-  hl.exec_cmd(o.launch("glassfind"))
+  if scratchpad then
+    -- Launch directly so Hyprland can apply the scratchpad rule to this process.
+    hl.exec_cmd("glassfind", { workspace = "special:scratchpad silent" })
+  else
+    hl.exec_cmd(o.launch("glassfind"))
+  end
 end)
 ```
+
+Reload Hyprland and check for configuration errors.
+
+```bash
+hyprctl reload
+hyprctl configerrors
+```
+
+If no errors appear, press **Alt+Space** to open HFind and press it again to close. If the shortcut fails, repeat step 5 to check the executable and PATH.
+
+### Optional features
+
+- **AI chat** uses the Codex CLI. Install it separately, sign in with your own account and check that `codex` is on your PATH. The test suite simulates Codex.
+- **Screenshots in chat** require Wayland and `sudo pacman -S --needed grim slurp`.
+- **File search** uses `fd`. HFind opens files with `gio` and folders with Folio.
+
+## Update HFind
+
+Close HFind and open a terminal in your existing checkout. Adjust the first line if you cloned elsewhere. Run each step only after the previous one succeeds.
+
+```bash
+cd ~/Projects/HFind
+git pull --ff-only
+bin/test && cmake --install build --prefix "$HOME/.local"
+systemctl --user daemon-reload
+systemctl --user enable glassfind-focus.service
+systemctl --user restart glassfind-focus.service
+```
+
+If you’re updating from a version without the elastic reveal, replace the old window rules and shortcut using steps 6 and 7 above. Git updates the repository only. Your Hyprland configuration stays separate.
 
 ## Usage
 

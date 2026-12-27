@@ -182,7 +182,7 @@ void Backend::activate(int index, bool reveal) {
         auto *p = new QProcess(this);
         connect(p, &QProcess::finished, this, [this,p](int code){
             p->deleteLater();
-            if (!code) QCoreApplication::quit();
+            if (!code) emit closeRequested();
             else { status = "error"; emit changed(); }
         });
         connect(p, &QProcess::errorOccurred, this, [this,p](QProcess::ProcessError e){
@@ -196,7 +196,7 @@ void Backend::activate(int index, bool reveal) {
         return;
     }
     if (mode == "go") {
-        if (QDesktopServices::openUrl(QUrl::fromEncoded(url))) QCoreApplication::quit();
+        if (QDesktopServices::openUrl(QUrl::fromEncoded(url))) emit closeRequested();
         else { status = "error"; emit changed(); }
         return;
     }

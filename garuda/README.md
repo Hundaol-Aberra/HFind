@@ -9,4 +9,4 @@ This branch adapts HFind for Garuda Linux with Hyprland's native Lua (`hl.*`) co
   - `garuda/hfind.lua` — copy to `~/.config/hypr/settings/hfind.lua` and load with `require("settings.hfind")` in `~/.config/hypr/hyprland.lua`.
   - `garuda/folio` — install as `~/.local/bin/folio` so opening folders and `Ctrl+Enter` open in Thunar.
   - `CMakeLists.txt` installs `glassfind-focus.service` to `${CMAKE_INSTALL_DATADIR}/systemd/user` so `systemctl --user enable --now glassfind-focus.service` works directly with `--prefix "$HOME/.local"`.
-- **Shortcuts**: Bound to **Fn + H** (`SUPER + H` via `keyd` `wakeup = leftmeta`) and **Super + Space** (`SUPER + space`).
+- **Shortcuts**: Bound to **Fn + S** (`SUPER + code:39` and ThinkPad `SUPER + ALT + code:107`).

@@ -1,6 +1,6 @@
 -- HFind (glassfind) launcher — Garuda Hyprland configuration.
--- Full-screen gradient blur overlay radiating from a pure transparent oval search bar,
--- bound to Fn + H (SUPER + H via keyd wakeup -> leftmeta) and Super + Space.
+-- Full-screen gradient blur overlay radiating from a dark frosted oval search bar,
+-- bound to Fn + S (SUPER + code:39, plus ThinkPad Fn+S -> SUPER + ALT + code:107).
 local home_dir = os.getenv("HOME") or ""
 local local_bin = home_dir .. "/.local/bin"
 local glassfind_cmd = string.format(
@@ -10,8 +10,7 @@ local glassfind_cmd = string.format(
 )
 
 -- Full-screen transparent overlay: HFind renders its own GPU radial gradient blur shader
--- matching the screenshot blur intensity (Kawase size=5, passes=2), so disable compositor
--- blur/shadow/border/animation on the overlay window.
+-- so disable compositor blur/shadow/border/animation on the overlay window.
 hl.window_rule({
     name = "hfind-overlay",
     match = { class = "^glassfind$" },
@@ -41,11 +40,11 @@ local function toggle_hfind()
     end
 end
 
-hl.unbind("SUPER + SPACE")
-hl.unbind("SUPER + space")
-hl.unbind("SUPER + code:65")
-hl.unbind("SUPER + H")
-hl.unbind("SUPER + h")
+hl.unbind("SUPER + S")
+hl.unbind("SUPER + s")
+hl.unbind("SUPER + code:39")
+hl.unbind("SUPER + ALT + code:107")
 
-hl.bind("SUPER + H", toggle_hfind, { description = "Toggle HFind (Fn+H)", dont_inhibit = true })
-hl.bind("SUPER + space", toggle_hfind, { description = "Toggle HFind (Super+Space)", dont_inhibit = true })
+hl.bind("SUPER + code:39", toggle_hfind, { description = "Toggle HFind (Super+S)", dont_inhibit = true })
+-- On ThinkPad keyboards, physical Fn+S reaches Hyprland as Super+Alt+SysRq (code:107).
+hl.bind("SUPER + ALT + code:107", toggle_hfind, { description = "Toggle HFind (ThinkPad Fn+S)", dont_inhibit = true })

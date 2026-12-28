@@ -12,13 +12,13 @@
 
 namespace {
 
-// Without Omarchy: a dark surface and Omarchy's fallback yellow.
+// Without Omarchy: a deep obsidian dark frosted surface matching the terminal backdrop.
 const QHash<QString, QColor> &fallbackColors() {
     static const QHash<QString, QColor> colors{
-        {"accent", QColor("#FFD60A")},  {"background", QColor("#0e0e10")}, {"foreground", QColor("#e6e6e9")},
-        {"selection", QColor("#3a3a40")}, {"muted", QColor("#5c5c66")},    {"red", QColor("#f7768e")},
-        {"green", QColor("#9ece6a")},   {"yellow", QColor("#e0af68")},     {"orange", QColor("#ff9e64")},
-        {"blue", QColor("#7aa2f7")},    {"magenta", QColor("#bb9af7")},    {"cyan", QColor("#7dcfff")},
+        {"accent", QColor("#d6dbe6")},  {"background", QColor("#040507")}, {"foreground", QColor("#f8f8f2")},
+        {"selection", QColor("#2a2d36")}, {"muted", QColor("#6e7382")},    {"red", QColor("#ff5555")},
+        {"green", QColor("#50fa7b")},   {"yellow", QColor("#f1fa8c")},     {"orange", QColor("#ff9e64")},
+        {"blue", QColor("#7aa2f7")},    {"magenta", QColor("#bd93f9")},    {"cyan", QColor("#8be9fd")},
     };
     return colors;
 }

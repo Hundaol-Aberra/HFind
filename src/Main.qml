@@ -313,12 +313,12 @@ ApplicationWindow {
                     )
                     : Qt.vector4d(0, 0, 0, 0)
                 property real panelRadius: 20.0
-                property real pillBlur: 10.5
+                property real pillBlur: 12.0
                 property real blurMin: 6.5
                 property real blurMax: 28.0
                 property real gradientSpan: 320.0
                 property real reveal: revealAnim.progress
-                property real dimAlpha: 0.42
+                property real dimAlpha: 0.46
                 fragmentShader: "qrc:/shaders/gradient_blur.frag.qsb"
             }
             // Clicking anywhere outside the oval bar / expanded card closes HFind.
@@ -371,19 +371,19 @@ ApplicationWindow {
                 anchors.fill: parent
                 radius: height / 2
                 color: win.overlayMode
-                    ? Qt.rgba(1, 1, 1, 0.08)
+                    ? Qt.rgba(0, 0, 1 / 255, 0.42)
                     : Qt.alpha(theme.background, .66 + .28 * Math.min(1, (1 - revealAnim.phase) / .14))
-                border.width: 1.35
-                border.color: Qt.rgba(1, 1, 1, field.activeFocus ? 0.44 : 0.26)
+                border.width: 1.25
+                border.color: Qt.rgba(1, 1, 1, field.activeFocus ? 0.30 : 0.16)
 
-                // Subtle top specular highlight along the pill glass rim.
+                // Subtle top specular highlight along the dark frosted pill rim.
                 Rectangle {
                     anchors.horizontalCenter: parent.horizontalCenter
                     anchors.top: parent.top
                     anchors.topMargin: 1
                     width: Math.max(0, parent.width - parent.height)
                     height: 1
-                    color: Qt.rgba(1, 1, 1, 0.22)
+                    color: Qt.rgba(1, 1, 1, 0.14)
                 }
 
                 Item {
@@ -440,7 +440,7 @@ ApplicationWindow {
             }
         }
 
-        // Expanded results / tools / AI chat card — opens upward above the lower-anchored oval bar in overlay mode.
+        // Expanded results / tools / AI chat card — dark blurred terminal obsidian glass.
         Rectangle {
             id: expandedCard
             visible: win.expanded
@@ -449,9 +449,9 @@ ApplicationWindow {
             width: uiContainer.width
             height: win.panelHeight
             radius: 20
-            color: Qt.alpha(theme.background, 0.78)
+            color: Qt.rgba(0, 0, 1 / 255, 0.54)
             border.width: 1
-            border.color: Qt.rgba(1, 1, 1, 0.16)
+            border.color: Qt.rgba(1, 1, 1, 0.14)
             opacity: Math.min(1, revealAnim.phase * 5)
 
             // Block clicks inside the panel from reaching the backdrop dismiss area.
@@ -485,8 +485,10 @@ ApplicationWindow {
                             implicitHeight: Math.max(36, win.scaled(27))
                             radius: 10
                             readonly property bool selected: backend.mode === modelData
-                            color: selected ? Qt.alpha(theme.accent, .94) : Qt.alpha(theme.foreground, tap.containsMouse ? .15 : .07)
-                            border.color: Qt.alpha(theme.foreground, selected ? .42 : .16)
+                            color: selected
+                                ? Qt.rgba(1, 1, 1, 0.15)
+                                : tap.containsMouse ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(0, 0, 1 / 255, 0.28)
+                            border.color: selected ? Qt.rgba(1, 1, 1, 0.34) : Qt.rgba(1, 1, 1, 0.10)
                             Row {
                                 anchors.centerIn: parent
                                 spacing: 6
@@ -503,9 +505,9 @@ ApplicationWindow {
                                 Label {
                                     id: modeLabel
                                     text: [uiContainer.width >= 510 ? "↗   Google" : "Google", "hfile", "✧   hai", "hcalc", "hdict"][index]
-                                    font.weight: Font.Medium
+                                    font.weight: parent.parent.selected ? Font.DemiBold : Font.Medium
                                     font.pixelSize: Math.min(win.scaled(14), Math.floor(parent.parent.width / 4.6))
-                                    color: parent.parent.selected ? theme.accentForeground : theme.foreground
+                                    color: parent.parent.selected ? "#f8f8f2" : Qt.rgba(248 / 255, 248 / 255, 242 / 255, 0.72)
                                     anchors.verticalCenter: parent.verticalCenter
                                 }
                             }
@@ -608,8 +610,10 @@ ApplicationWindow {
                         width: list.width
                         radius: definition ? 12 : 8
                         height: definition ? entry.height + 24 : fileResult ? details.implicitHeight + 18 : backend.mode === "calc" ? Math.max(64, list.height) : Math.max(56, win.scaled(24) + 24)
-                        color: Qt.alpha(win.highlight, ListView.isCurrentItem ? .19 : hover.containsMouse ? .12 : 0)
-                        border.color: ListView.isCurrentItem ? Qt.alpha(win.highlight, .34) : "transparent"
+                        color: ListView.isCurrentItem
+                            ? Qt.rgba(0, 0, 1 / 255, 0.34)
+                            : hover.containsMouse ? Qt.rgba(1, 1, 1, 0.06) : "transparent"
+                        border.color: ListView.isCurrentItem ? Qt.rgba(1, 1, 1, 0.20) : "transparent"
                         Item {
                             id: shortcutHint
                             objectName: "fileShortcut"
@@ -785,7 +789,7 @@ ApplicationWindow {
         modal: true
         focus: true
         width: Math.min(uiContainer.width - 32, Math.max(440, win.scaled(400)))
-        background: Rectangle { radius: 14; color: theme.background; border.color: theme.accent }
+        background: Rectangle { radius: 14; color: Qt.rgba(0, 0, 1 / 255, 0.82); border.color: Qt.rgba(1, 1, 1, 0.22) }
         contentItem: Label {
             LayoutMirroring.enabled: win.rightToLeft
             wrapMode: Text.Wrap

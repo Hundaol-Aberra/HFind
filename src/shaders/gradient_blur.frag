@@ -40,11 +40,11 @@ void main() {
     // Backdrop blur radiates smoothly from blurMin near the bar out to heavy blurMax.
     float backdropRadius = mix(blurMin, blurMax, grad);
 
-    // Keep an open results/AI panel softly frosted too.
+    // Keep an open results/AI panel deeply frosted like the dark terminal backdrop.
     if (panelRect.z > 1.0 && panelRect.w > 1.0) {
         float dPanel = sdRoundedBox(pos - panelRect.xy, panelRect.zw, panelRadius);
         if (dPanel < 0.0) {
-            backdropRadius = max(backdropRadius, 18.0);
+            backdropRadius = max(backdropRadius, 24.0);
         }
     }
 
@@ -74,11 +74,10 @@ void main() {
         color = accum / weightSum;
     }
 
-    // Subtle cool dark veil across the backdrop (ramping outward), while keeping
-    // the frosted oval bar distinctly luminous and readable.
-    vec3 veilColor = vec3(0.031, 0.039, 0.059);
-    float backdropVeil = mix(0.10, dimAlpha, grad) * reveal;
-    float pillVeil = 0.14 * reveal;
+    // Deep obsidian dark veil matching the kitty terminal backdrop (#000001).
+    vec3 veilColor = vec3(0.0, 0.0, 0.004);
+    float backdropVeil = mix(0.12, dimAlpha, grad) * reveal;
+    float pillVeil = 0.18 * reveal;
     float veil = mix(pillVeil, backdropVeil, outside);
     color = mix(color, veilColor, veil);
 

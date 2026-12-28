@@ -1,6 +1,6 @@
 -- HFind (glassfind) launcher — Garuda Hyprland configuration.
 -- Full-screen gradient blur overlay radiating from a pure transparent oval search bar,
--- bound to Fn + Space (keyd maps Fn/wakeup -> SUPER, plus ThinkPad Extra Buttons keycodes).
+-- bound to Fn + H (SUPER + H via keyd wakeup -> leftmeta) and Super + Space.
 local home_dir = os.getenv("HOME") or ""
 local local_bin = home_dir .. "/.local/bin"
 local glassfind_cmd = string.format(
@@ -41,18 +41,11 @@ local function toggle_hfind()
     end
 end
 
--- Bind Fn + Space (via keyd wakeup -> SUPER + space, and ThinkPad Extra Buttons codes).
-local trigger_binds = {
-    "SUPER + space",
-    "code:236",
-    "SUPER + code:236",
-    "code:380",
-    "SUPER + code:380",
-}
-
 hl.unbind("SUPER + SPACE")
+hl.unbind("SUPER + space")
 hl.unbind("SUPER + code:65")
-for _, keys in ipairs(trigger_binds) do
-    hl.unbind(keys)
-    hl.bind(keys, toggle_hfind, { description = "Toggle HFind (Fn+Space)", dont_inhibit = true })
-end
+hl.unbind("SUPER + H")
+hl.unbind("SUPER + h")
+
+hl.bind("SUPER + H", toggle_hfind, { description = "Toggle HFind (Fn+H)", dont_inhibit = true })
+hl.bind("SUPER + space", toggle_hfind, { description = "Toggle HFind (Super+Space)", dont_inhibit = true })

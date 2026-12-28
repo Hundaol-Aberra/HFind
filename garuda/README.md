@@ -8,6 +8,5 @@ This branch adapts HFind for Garuda Linux with Hyprland's native Lua (`hl.*`) co
 - **Garuda Hyprland Lua integration**:
   - `garuda/hfind.lua` — copy to `~/.config/hypr/settings/hfind.lua` and load with `require("settings.hfind")` in `~/.config/hypr/hyprland.lua`.
   - `garuda/folio` — install as `~/.local/bin/folio` so opening folders and `Ctrl+Enter` open in Thunar.
-  - `garuda/enable-thinkpad-fn-space.sh` — unmasks bit 17 (`0x00020000`, hotkey `0x1012` = `Fn+Space`) in `/sys/devices/platform/thinkpad_acpi/hotkey_mask` and persists it via `/etc/tmpfiles.d/thinkpad-fn-space.conf`.
   - `CMakeLists.txt` installs `glassfind-focus.service` to `${CMAKE_INSTALL_DATADIR}/systemd/user` so `systemctl --user enable --now glassfind-focus.service` works directly with `--prefix "$HOME/.local"`.
-- **Fn + Space binding**: Configured via `SUPER + space` (for `keyd` `wakeup = leftmeta`) along with `code:236` / `code:380` for ThinkPad Extra Buttons.
+- **Shortcuts**: Bound to **Fn + H** (`SUPER + H` via `keyd` `wakeup = leftmeta`) and **Super + Space** (`SUPER + space`).

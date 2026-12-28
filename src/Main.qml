@@ -10,10 +10,14 @@ ApplicationWindow {
 
     readonly property bool overlayMode: typeof backdrop !== "undefined" && backdrop !== null && backdrop.active
     readonly property int barWidth: overlayMode
-        ? Math.min(820, Math.max(460, Math.round(win.width * 0.45)))
+        ? Math.min(920, Math.max(500, Math.round(win.width * 0.48)))
         : 760
-    readonly property int barHeight: 56
+    readonly property int barHeight: 58
     readonly property int panelGap: 14
+    // Anchor the oval search bar in the lower-center sweet spot (~77% down the screen).
+    readonly property int anchorBarY: overlayMode
+        ? Math.round(win.height * 0.77 - barHeight / 2)
+        : 0
 
     property string toolMode: ""
     readonly property bool inTool: toolMode !== ""
@@ -309,10 +313,12 @@ ApplicationWindow {
                     )
                     : Qt.vector4d(0, 0, 0, 0)
                 property real panelRadius: 20.0
-                property real blurMax: 11.5
-                property real gradientSpan: 280.0
+                property real pillBlur: 10.5
+                property real blurMin: 6.5
+                property real blurMax: 28.0
+                property real gradientSpan: 320.0
                 property real reveal: revealAnim.progress
-                property real dimAlpha: 0.34
+                property real dimAlpha: 0.42
                 fragmentShader: "qrc:/shaders/gradient_blur.frag.qsb"
             }
             // Clicking anywhere outside the oval bar / expanded card closes HFind.
@@ -323,7 +329,7 @@ ApplicationWindow {
         }
     }
 
-    // Main floating container (centered horizontally, positioned cleanly like a Google search bar).
+    // Main floating container — search bar anchored in the lower center; results expand upward above it.
     Item {
         id: uiContainer
         width: win.barWidth
@@ -332,35 +338,31 @@ ApplicationWindow {
             : (win.barHeight + (win.expanded ? (win.panelGap + win.panelHeight) : 0))
         x: Math.round((win.width - width) / 2)
         y: win.overlayMode
-            ? Math.round(win.expanded
-                ? Math.max(48, (win.height - height) * 0.38)
-                : (win.height - win.barHeight) * 0.42)
+            ? Math.max(40, win.anchorBarY + win.barHeight - height)
             : 0
-        Behavior on y {
-            enabled: win.overlayMode
-            NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
-        }
         LayoutMirroring.enabled: win.rightToLeft
         LayoutMirroring.childrenInherit: true
 
-        // Extended transparent oval search bar — intentionally pure (no icons, no placeholder words).
+        // Extended transparent frosted oval search bar — pure (no icons, no placeholder words).
         Item {
             id: barClip
             anchors.horizontalCenter: parent.horizontalCenter
-            y: 0
+            y: (win.overlayMode && win.expanded && !win.chatting)
+                ? (win.panelHeight + win.panelGap)
+                : 0
             width: Math.max(win.barHeight, Math.round(uiContainer.width * revealAnim.progress))
             height: win.barHeight
             visible: !win.chatting
             opacity: Math.min(1, revealAnim.phase * 5)
 
-            // Outer subtle dark hairline so the transparent oval rim reads clearly on light wallpapers too.
+            // Outer subtle dark hairline + soft luminous ring so the frosted oval stands out cleanly.
             Rectangle {
                 anchors.fill: parent
                 anchors.margins: -1
                 radius: height / 2
                 color: "transparent"
                 border.width: 1
-                border.color: Qt.rgba(0, 0, 0, 0.24)
+                border.color: Qt.rgba(0, 0, 0, 0.28)
             }
 
             Rectangle {
@@ -369,10 +371,10 @@ ApplicationWindow {
                 anchors.fill: parent
                 radius: height / 2
                 color: win.overlayMode
-                    ? Qt.rgba(10 / 255, 13 / 255, 20 / 255, 0.14)
+                    ? Qt.rgba(1, 1, 1, 0.08)
                     : Qt.alpha(theme.background, .66 + .28 * Math.min(1, (1 - revealAnim.phase) / .14))
-                border.width: 1.25
-                border.color: Qt.rgba(1, 1, 1, field.activeFocus ? 0.38 : 0.22)
+                border.width: 1.35
+                border.color: Qt.rgba(1, 1, 1, field.activeFocus ? 0.44 : 0.26)
 
                 // Subtle top specular highlight along the pill glass rim.
                 Rectangle {
@@ -438,12 +440,12 @@ ApplicationWindow {
             }
         }
 
-        // Expanded results / tools / AI chat card cleanly separated below the oval search bar.
+        // Expanded results / tools / AI chat card — opens upward above the lower-anchored oval bar in overlay mode.
         Rectangle {
             id: expandedCard
             visible: win.expanded
             x: 0
-            y: win.chatting ? 0 : (win.barHeight + win.panelGap)
+            y: (win.overlayMode || win.chatting) ? 0 : (win.barHeight + win.panelGap)
             width: uiContainer.width
             height: win.panelHeight
             radius: 20

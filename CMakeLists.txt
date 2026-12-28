@@ -9,7 +9,7 @@ if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE Release)
 endif()
 
-find_package(Qt6 REQUIRED COMPONENTS Core Gui Network Qml Quick QuickControls2 DBus Test)
+find_package(Qt6 REQUIRED COMPONENTS Core Gui Network Qml Quick QuickControls2 DBus Test WebEngineQuick)
 find_program(QSB_EXECUTABLE NAMES qsb qsb-qt6 HINTS /usr/lib/qt6/bin REQUIRED)
 
 set(GRADIENT_BLUR_QSB "${CMAKE_CURRENT_BINARY_DIR}/gradient_blur.frag.qsb")
@@ -38,7 +38,7 @@ target_link_libraries(glassfind_core PUBLIC
 target_compile_options(glassfind_core PUBLIC -Wall -Wextra)
 
 add_executable(glassfind src/main.cpp src/resources.qrc "${SHADERS_QRC}")
-target_link_libraries(glassfind PRIVATE glassfind_core)
+target_link_libraries(glassfind PRIVATE glassfind_core Qt6::WebEngineQuick)
 
 # The tests load the real Main.qml, so they carry the resources too.
 enable_testing()

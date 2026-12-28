@@ -22,10 +22,14 @@ ApplicationWindow {
     property string toolMode: ""
     readonly property bool inTool: toolMode !== ""
     readonly property bool autoCalc: backend.mode === "calc" && backend.rows.length > 0 && !inTool
-    readonly property bool expanded: autoCalc || inTool || chatting
+    // Query currently shown in the embedded Google results panel.
+    property string webQuery: ""
+    readonly property bool webMode: webQuery !== "" && backend.mode === "go" && !inTool
+    readonly property bool expanded: autoCalc || inTool || chatting || webMode
         || (backend.mode === "go" && backend.status === "error" && field.text.trim().length > 0)
     readonly property int panelHeight: expanded
-        ? (backend.mode === "ai" ? 540 : (backend.mode === "file" || backend.mode === "dict") ? 420 : 300)
+        ? (webMode ? Math.min(720, Math.max(380, Math.round(win.height * 0.66)))
+            : backend.mode === "ai" ? 540 : (backend.mode === "file" || backend.mode === "dict") ? 420 : 300)
         : 0
     readonly property int compactTargetHeight: expanded
         ? (barHeight + panelGap + panelHeight)
@@ -222,7 +226,15 @@ ApplicationWindow {
     Shortcut { sequence: "Ctrl+?"; onActivated: help.visible ? help.close() : help.open() }
     Shortcut { sequence: "Ctrl+L"; onActivated: { if (chatting) panel.selectQuery(); else { field.forceActiveFocus(); field.selectAll() } } }
     Shortcut { sequence: "Ctrl+H"; enabled: recents.visible && !recents.opened; onActivated: recents.showHistory() }
-    Shortcut { sequence: "Ctrl+Return"; enabled: !win.chatting && !recents.opened; onActivated: backend.activate(list.currentIndex, true) }
+    Shortcut {
+        sequence: "Ctrl+Return"
+        enabled: !win.chatting && !recents.opened
+        onActivated: {
+            // In web results, Ctrl+Enter hands the current page to the default browser.
+            if (win.webMode && webLoader.item) Qt.openUrlExternally(webLoader.item.url)
+            else backend.activate(list.currentIndex, true)
+        }
+    }
 
     property bool closingNow: false
     onClosing: event => {
@@ -415,6 +427,7 @@ ApplicationWindow {
                     Component.onCompleted: win.setQuery(initialQuery)
                     onTextEdited: {
                         win.restoredResult = ""
+                        if (!text.trim().length) win.webQuery = ""
                         if (/^\s*h(file|calc|dict)\s/i.test(text) || (win.inTool && /^\s*hai\s/i.test(text)))
                             win.setQuery(text)
                         else backend.search(win.inTool ? "h" + win.toolMode + " " + text : text)
@@ -422,7 +435,9 @@ ApplicationWindow {
                     onAccepted: {
                         if (!win.inTool && !win.autoCalc && /^(ai|file|dict|calc)$/.test(backend.mode))
                             win.setQuery("h" + backend.mode + " ")
-                        else backend.activate(backend.mode === "go" ? 0 : list.currentIndex)
+                        else if (backend.mode === "go" && !win.inTool && text.trim().length)
+                            win.webQuery = text.trim()
+                        else backend.activate(list.currentIndex)
                     }
                     Keys.onBackPressed: event => {
                         event.accepted = win.inTool
@@ -523,6 +538,7 @@ ApplicationWindow {
                                     win.restoredResult = ""
                                     const query = win.chatting ? panel.draft : win.inTool ? field.text : field.text.replace(/^\s*h(file|ai|calc|dict)(?:\s+|$)/i, "")
                                     win.setQuery(modelData === "go" ? query : "h" + modelData + " " + query, modelData !== "go")
+                                    if (modelData === "go" && query.trim().length) win.webQuery = query.trim()
                                 }
                             }
                         }
@@ -549,8 +565,19 @@ ApplicationWindow {
                     onVisibleChanged: if (visible) enter(field.text.replace(/^\s*hai\s+/i, ""))
                 }
 
+                Loader {
+                    id: webLoader
+                    objectName: "webResults"
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    visible: win.webMode
+                    active: win.webMode || status === Loader.Ready
+                    source: "qrc:/WebResults.qml"
+                    onLoaded: item.query = Qt.binding(() => win.webQuery)
+                }
+
                 Label {
-                    visible: win.expanded && backend.mode !== "ai"
+                    visible: win.expanded && backend.mode !== "ai" && !win.webMode
                     Layout.fillWidth: true
                     wrapMode: Text.Wrap
                     opacity: .75
@@ -575,7 +602,7 @@ ApplicationWindow {
                 SmoothList {
                     id: list
                     objectName: "fileList"
-                    visible: win.expanded && backend.mode !== "ai"
+                    visible: win.expanded && backend.mode !== "ai" && !win.webMode
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     clip: true

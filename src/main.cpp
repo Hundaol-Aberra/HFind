@@ -12,6 +12,7 @@
 #include <QQuickWindow>
 #include <QTimer>
 #include <QUrl>
+#include <QtWebEngineQuick/qtwebenginequickglobal.h>
 
 #include "backend.h"
 #include "theme.h"
@@ -24,6 +25,8 @@ int main(int argc, char *argv[]) {
         && qEnvironmentVariableIsEmpty("HFIND_BACKDROP_FILE"))
         QQuickWindow::setSceneGraphBackend("software");
 
+    // Embedded Google results need WebEngine initialized before the application object.
+    QtWebEngineQuick::initialize();
     QGuiApplication app(argc, argv);
     app.setApplicationName("glassfind");
     app.setApplicationDisplayName("HFind");

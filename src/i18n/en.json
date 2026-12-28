@@ -10,7 +10,6 @@
   "Clear history": "Clear history",
   "Clear this history?": "Clear this history?",
   "Close": "Close",
-  "Codex is thinking…": "Codex is thinking…",
   "Copied": "Copied",
   "Copy response": "Copy response",
   "Could not attach file": "Could not attach file",
@@ -38,7 +37,6 @@
   "No definition found": "No definition found",
   "No history yet": "No history yet",
   "No matches": "No matches",
-  "No reply. Check Codex and try again.": "No reply. Check Codex and try again.",
   "Open": "Open",
   "Preview": "Preview",
   "Remove file": "Remove file",
@@ -60,5 +58,7 @@
   "Ask anything": "Ask anything",
   "Type a file name": "Type a file name",
   "Word origin": "Word origin",
-  "hdict word  Look up an English word\n↑ ↓  Select\nEnter  Open, search or copy result\nCtrl+Enter  Open parent folder\nCtrl+L  Select query\nF1 / Ctrl+?  Help\nEsc  Dismiss\nCtrl+W / Ctrl+Q  Close": "hdict word  Look up an English word\n↑ ↓  Select\nEnter  Open, search or copy result\nCtrl+Enter  Open parent folder\nCtrl+L  Select query\nF1 / Ctrl+?  Help\nEsc  Dismiss\nCtrl+W / Ctrl+Q  Close"
+  "hdict word  Look up an English word\n↑ ↓  Select\nEnter  Open, search or copy result\nCtrl+Enter  Open parent folder\nCtrl+L  Select query\nF1 / Ctrl+?  Help\nEsc  Dismiss\nCtrl+W / Ctrl+Q  Close": "hdict word  Look up an English word\n↑ ↓  Select\nEnter  Open, search or copy result\nCtrl+Enter  Open parent folder\nCtrl+L  Select query\nF1 / Ctrl+?  Help\nEsc  Dismiss\nCtrl+W / Ctrl+Q  Close",
+  "Agy is thinking…": "Agy is thinking…",
+  "No reply. Check agy and try again.": "No reply. Check agy and try again."
 }

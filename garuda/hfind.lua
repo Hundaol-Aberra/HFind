@@ -54,5 +54,5 @@ hl.unbind("SUPER + SPACE")
 hl.unbind("SUPER + code:65")
 for _, keys in ipairs(trigger_binds) do
     hl.unbind(keys)
-    hl.bind(keys, toggle_hfind, { description = "Toggle HFind (Fn+Space)" })
+    hl.bind(keys, toggle_hfind, { description = "Toggle HFind (Fn+Space)", dont_inhibit = true })
 end

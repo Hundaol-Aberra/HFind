@@ -9,7 +9,23 @@ if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE Release)
 endif()
 
-find_package(Qt6 REQUIRED COMPONENTS Core Gui Network Qml Quick QuickControls2 DBus Test)
+find_package(Qt6 REQUIRED COMPONENTS Core Gui Network Qml Quick QuickControls2 DBus Test WebEngineQuick)
+find_program(QSB_EXECUTABLE NAMES qsb qsb-qt6 HINTS /usr/lib/qt6/bin REQUIRED)
+
+set(GRADIENT_BLUR_QSB "${CMAKE_CURRENT_BINARY_DIR}/gradient_blur.frag.qsb")
+add_custom_command(
+  OUTPUT "${GRADIENT_BLUR_QSB}"
+  COMMAND "${QSB_EXECUTABLE}" --glsl "100 es,120,150" --hlsl 50 --msl 12
+          -o "${GRADIENT_BLUR_QSB}" "${CMAKE_SOURCE_DIR}/src/shaders/gradient_blur.frag"
+  DEPENDS "${CMAKE_SOURCE_DIR}/src/shaders/gradient_blur.frag"
+  COMMENT "Compiling gradient_blur.frag.qsb"
+)
+
+set(SHADERS_QRC "${CMAKE_CURRENT_BINARY_DIR}/shaders.qrc")
+file(WRITE "${SHADERS_QRC}"
+  "<RCC>\n  <qresource prefix=\"/shaders\">\n    <file alias=\"gradient_blur.frag.qsb\">gradient_blur.frag.qsb</file>\n  </qresource>\n</RCC>\n"
+)
+set_source_files_properties("${SHADERS_QRC}" PROPERTIES OBJECT_DEPENDS "${GRADIENT_BLUR_QSB}")
 
 # Everything but main.cpp, shared by the app and the tests, so each source
 # compiles once and a new file in src/ needs no line here.
@@ -21,12 +37,12 @@ target_link_libraries(glassfind_core PUBLIC
   Qt6::Core Qt6::Gui Qt6::Network Qt6::Qml Qt6::Quick Qt6::QuickControls2 Qt6::DBus)
 target_compile_options(glassfind_core PUBLIC -Wall -Wextra)
 
-add_executable(glassfind src/main.cpp src/resources.qrc)
-target_link_libraries(glassfind PRIVATE glassfind_core)
+add_executable(glassfind src/main.cpp src/resources.qrc "${SHADERS_QRC}")
+target_link_libraries(glassfind PRIVATE glassfind_core Qt6::WebEngineQuick)
 
 # The tests load the real Main.qml, so they carry the resources too.
 enable_testing()
-add_executable(glassfind_tests tests/glassfind_tests.cpp src/resources.qrc)
+add_executable(glassfind_tests tests/glassfind_tests.cpp src/resources.qrc "${SHADERS_QRC}")
 target_link_libraries(glassfind_tests PRIVATE glassfind_core Qt6::Test)
 add_test(NAME glassfind_tests COMMAND glassfind_tests)
 set_tests_properties(glassfind_tests PROPERTIES ENVIRONMENT QT_QPA_PLATFORM=offscreen)
@@ -56,4 +72,4 @@ add_executable(glassfind-focus helper/focus.cpp data-control.h data-control.c)
 target_include_directories(glassfind-focus PRIVATE src "${CMAKE_CURRENT_BINARY_DIR}")
 target_link_libraries(glassfind-focus PRIVATE Qt6::Network PkgConfig::Wayland)
 install(TARGETS glassfind-focus RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
-install(FILES share/glassfind-focus.service DESTINATION ${CMAKE_INSTALL_LIBDIR}/systemd/user)
+install(FILES share/glassfind-focus.service DESTINATION ${CMAKE_INSTALL_DATADIR}/systemd/user)

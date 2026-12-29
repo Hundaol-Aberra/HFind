@@ -14,6 +14,7 @@ class Backend : public QObject {
     Q_PROPERTY(QStringList rows MEMBER rows NOTIFY changed)
     Q_PROPERTY(QString headword MEMBER headword NOTIFY changed)
     Q_PROPERTY(QVariantList meanings MEMBER meanings NOTIFY changed)
+    Q_PROPERTY(QVariantList appResults MEMBER appResults NOTIFY changed)
     Q_PROPERTY(QString status MEMBER status NOTIFY changed)
     Q_PROPERTY(QStringList messages MEMBER messages NOTIFY chatChanged)
     Q_PROPERTY(bool thinking MEMBER thinking NOTIFY chatChanged)
@@ -51,6 +52,7 @@ public:
     QStringList rows;
     QString headword;
     QVariantList meanings;
+    QVariantList appResults;
 signals:
     void filesOpened();
     void closeRequested();
@@ -82,6 +84,18 @@ private:
     void define();
     QString dictionaryPrefix;
     QJsonObject dictionary;
+    struct AppEntry {
+        QString name;
+        QString genericName;
+        QString comment;
+        QString icon;
+        QString keywords;
+        QString desktopPath;
+    };
+    QList<AppEntry> apps;
+    bool appsLoaded = false;
+    void loadApps();
+    bool searchApps(const QString &query);
     void find();
     void ask();
     QProcess *agent = nullptr;

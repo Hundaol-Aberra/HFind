@@ -10,7 +10,6 @@
   "Clear history": "Ryd historik",
   "Clear this history?": "Ryd denne historik?",
   "Close": "Luk",
-  "Codex is thinking…": "Codex tænker…",
   "Copied": "Kopieret",
   "Copy response": "Kopiér svar",
   "Could not attach file": "Kunne ikke vedhæfte fil",
@@ -38,7 +37,6 @@
   "No definition found": "Ingen definition fundet",
   "No history yet": "Ingen historik endnu",
   "No matches": "Ingen resultater",
-  "No reply. Check Codex and try again.": "Intet svar. Tjek Codex og prøv igen.",
   "Open": "Åbn",
   "Preview": "Forhåndsvis",
   "Remove file": "Fjern fil",
@@ -47,7 +45,6 @@
   "Retry open": "Prøv igen",
   "Saved": "Gemt",
   "Screen capture failed": "Kunne ikke tage skærmbillede",
-  "Search Google or type hfile, hai, hcalc, hdict": "Søg på Google eller skriv hfile, hai, hcalc, hdict",
   "Search chats": "Søg i samtaler",
   "Search history": "Søg i historik",
   "Searching…": "Søger…",
@@ -58,10 +55,10 @@
   "Synonyms": "Synonymer",
   "TO OPEN FOLDER": "FOR AT ÅBNE MAPPEN",
   "Try 12 * (5 + 3)   ·   Enter to copy": "Prøv 12 * (5 + 3)   ·   Enter for at kopiere",
-  "Enter a calculation": "Indtast et regnestykke",
-  "Type an English word": "Skriv et engelsk ord",
   "Ask anything": "Spørg om hvad som helst",
   "Type a file name": "Skriv et filnavn",
   "Word origin": "Ordets oprindelse",
-  "hdict word  Look up an English word\n↑ ↓  Select\nEnter  Open, search or copy result\nCtrl+Enter  Open parent folder\nCtrl+L  Select query\nF1 / Ctrl+?  Help\nEsc  Dismiss\nCtrl+W / Ctrl+Q  Close": "hdict word  Slå et engelsk ord op\n↑ ↓  Vælg\nEnter  Åbn, søg eller kopiér resultat\nCtrl+Enter  Åbn overordnet mappe\nCtrl+L  Markér søgning\nF1 / Ctrl+?  Hjælp\nEsc  Luk visning\nCtrl+W / Ctrl+Q  Afslut"
+  "hdict word  Look up an English word\n↑ ↓  Select\nEnter  Open, search or copy result\nCtrl+Enter  Open parent folder\nCtrl+L  Select query\nF1 / Ctrl+?  Help\nEsc  Dismiss\nCtrl+W / Ctrl+Q  Close": "hdict word  Slå et engelsk ord op\n↑ ↓  Vælg\nEnter  Åbn, søg eller kopiér resultat\nCtrl+Enter  Åbn overordnet mappe\nCtrl+L  Markér søgning\nF1 / Ctrl+?  Hjælp\nEsc  Luk visning\nCtrl+W / Ctrl+Q  Afslut",
+  "Agy is thinking…": "Agy tænker…",
+  "No reply. Check agy and try again.": "Intet svar. Tjek agy og prøv igen."
 }

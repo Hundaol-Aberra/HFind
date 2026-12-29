@@ -6,6 +6,7 @@
         <file>SmoothWheel.qml</file>
         <file>SectionHistory.qml</file>
         <file>Chat.qml</file>
+        <file>WebResults.qml</file>
         <file alias="Main.qml">Main.qml</file>
         <file alias="glassfind.svg">../share/glassfind.svg</file>
         <file alias="glassfind-black.svg">../share/glassfind-black.svg</file>

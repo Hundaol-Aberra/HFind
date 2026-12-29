@@ -253,8 +253,8 @@ Item {
             Layout.fillWidth: true
             wrapMode: Text.Wrap
             color: theme.accent
-            text: root.notice || (backend.thinking ? qsTr("Codex is thinking…") :
-                backend.chatFailed ? qsTr("No reply. Check Codex and try again.") :
+            text: root.notice || (backend.thinking ? qsTr("Agy is thinking…") :
+                backend.chatFailed ? qsTr("No reply. Check agy and try again.") :
                 !root.empty ? qsTr("Enter to ask a follow-up") : "")
         }
         Item {

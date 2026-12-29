@@ -320,6 +320,42 @@ fi
         QCOMPARE(b.mode, "file");
         QVERIFY(b.rows.isEmpty());
     }
+    void adaptiveRoutes() {
+        Backend b;
+        for (QString query : {"hyprland.lua", "~/notes.md", "/etc/hosts"}) {
+            b.search(query);
+            QCOMPARE(b.mode, "file");
+        }
+        b.search("define ephemeral");
+        QCOMPARE(b.mode, "dict");
+        QCOMPARE(b.headword, "ephemeral");
+        b.search("ephemeral meaning");
+        QCOMPARE(b.mode, "dict");
+        QCOMPARE(b.headword, "ephemeral");
+
+        for (QString query : {"how do I configure hyprland?", "explain quantum tunneling in simple terms"}) {
+            b.search(query);
+            QCOMPARE(b.mode, "ai");
+        }
+        for (QString query : {"github.com", "https://archlinux.org", "rustlang"}) {
+            b.search(query);
+            QCOMPARE(b.mode, "go");
+        }
+        b.search("how do I configure hyprland?", false);
+        QCOMPARE(b.mode, "go");
+    }
+    void appSearch() {
+        Backend b;
+        b.search("kitty");
+        QCOMPARE(b.mode, "app");
+        QVERIFY(!b.rows.isEmpty());
+        QVERIFY(!b.appResults.isEmpty());
+        b.search("happ kitty");
+        QCOMPARE(b.mode, "app");
+        QVERIFY(!b.rows.isEmpty());
+        b.search("kitty", false);
+        QCOMPARE(b.mode, "go");
+    }
     void files() {
         QTemporaryDir dir;
         QVERIFY(write(dir.filePath("glass example.txt"), "test"));

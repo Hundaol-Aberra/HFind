@@ -10,7 +10,6 @@
   "Clear history": "مسح السجل",
   "Clear this history?": "مسح هذا السجل؟",
   "Close": "إغلاق",
-  "Codex is thinking…": "يفكر Codex…",
   "Copied": "تم النسخ",
   "Copy response": "نسخ الرد",
   "Could not attach file": "تعذّر إرفاق الملف",
@@ -38,7 +37,6 @@
   "No definition found": "لم يتم العثور على تعريف",
   "No history yet": "لا يوجد سجل بعد",
   "No matches": "لا نتائج",
-  "No reply. Check Codex and try again.": "لا يوجد رد. تحقق من Codex وحاول مجددًا.",
   "Open": "فتح",
   "Preview": "معاينة",
   "Remove file": "إزالة الملف",
@@ -47,7 +45,6 @@
   "Retry open": "إعادة محاولة الفتح",
   "Saved": "تم الحفظ",
   "Screen capture failed": "تعذر التقاط الشاشة",
-  "Search Google or type hfile, hai, hcalc, hdict": "ابحث في Google أو اكتب hfile، hai، hcalc، hdict",
   "Search chats": "البحث في المحادثات",
   "Search history": "بحث في السجل",
   "Searching…": "جارٍ البحث…",
@@ -58,10 +55,10 @@
   "Synonyms": "مرادفات",
   "TO OPEN FOLDER": "لفتح المجلد",
   "Try 12 * (5 + 3)   ·   Enter to copy": "جرّب ‎12 * (5 + 3)‎   ·   Enter للنسخ",
-  "Enter a calculation": "أدخل عملية حسابية",
-  "Type an English word": "اكتب كلمة إنجليزية",
   "Ask anything": "اسأل عن أي شيء",
   "Type a file name": "اكتب اسم الملف",
   "Word origin": "أصل الكلمة",
-  "hdict word  Look up an English word\n↑ ↓  Select\nEnter  Open, search or copy result\nCtrl+Enter  Open parent folder\nCtrl+L  Select query\nF1 / Ctrl+?  Help\nEsc  Dismiss\nCtrl+W / Ctrl+Q  Close": "hdict word  ابحث عن كلمة إنجليزية\n↑ ↓  تحديد\nEnter  فتح أو بحث أو نسخ النتيجة\nCtrl+Enter  فتح المجلد الأب\nCtrl+L  تحديد النص\nF1 / Ctrl+?  مساعدة\nEsc  إغلاق\nCtrl+W / Ctrl+Q  خروج"
+  "hdict word  Look up an English word\n↑ ↓  Select\nEnter  Open, search or copy result\nCtrl+Enter  Open parent folder\nCtrl+L  Select query\nF1 / Ctrl+?  Help\nEsc  Dismiss\nCtrl+W / Ctrl+Q  Close": "hdict word  ابحث عن كلمة إنجليزية\n↑ ↓  تحديد\nEnter  فتح أو بحث أو نسخ النتيجة\nCtrl+Enter  فتح المجلد الأب\nCtrl+L  تحديد النص\nF1 / Ctrl+?  مساعدة\nEsc  إغلاق\nCtrl+W / Ctrl+Q  خروج",
+  "Agy is thinking…": "يفكر Agy…",
+  "No reply. Check agy and try again.": "لا يوجد رد. تحقق من agy وحاول مجددًا."
 }

@@ -9,9 +9,12 @@ ApplicationWindow {
     font.pixelSize: scaled(13)
 
     readonly property bool overlayMode: typeof backdrop !== "undefined" && backdrop !== null && backdrop.active
-    readonly property int barWidth: overlayMode
-        ? Math.min(920, Math.max(500, Math.round(win.width * 0.48)))
+    readonly property int baseBarWidth: overlayMode
+        ? Math.min(920, Math.max(520, Math.round(win.width * 0.48)))
         : 760
+    readonly property int barWidth: overlayMode && (field.text.length > 36 || webMode || chatting)
+        ? Math.min(1120, Math.max(baseBarWidth, Math.round(win.width * 0.60)))
+        : baseBarWidth
     readonly property int barHeight: 58
     readonly property int panelGap: 14
     // Anchor the oval search bar in the lower-center sweet spot (~77% down the screen).
@@ -25,11 +28,18 @@ ApplicationWindow {
     // Query currently shown in the embedded Google results panel.
     property string webQuery: ""
     readonly property bool webMode: webQuery !== "" && backend.mode === "go" && !inTool
-    readonly property bool expanded: autoCalc || inTool || chatting || webMode
+    readonly property bool autoAdaptivePanel: !inTool && field.text.trim().length > 0
+        && (backend.mode === "file" || backend.mode === "dict" || backend.mode === "ai" || backend.mode === "app")
+    readonly property bool expanded: autoCalc || inTool || chatting || webMode || autoAdaptivePanel
         || (backend.mode === "go" && backend.status === "error" && field.text.trim().length > 0)
     readonly property int panelHeight: expanded
-        ? (webMode ? Math.min(720, Math.max(380, Math.round(win.height * 0.66)))
-            : backend.mode === "ai" ? 540 : (backend.mode === "file" || backend.mode === "dict") ? 420 : 300)
+        ? (webMode ? Math.min(760, Math.max(400, Math.round(win.height * 0.68)))
+            : chatting ? Math.min(620, Math.round(win.height * 0.56))
+            : backend.mode === "ai" ? 170
+            : backend.mode === "app" ? Math.min(440, Math.max(190, 120 + backend.rows.length * 56))
+            : backend.mode === "file" ? (backend.status === "busy" ? 260 : Math.min(440, Math.max(190, 120 + backend.rows.length * 46)))
+            : backend.mode === "dict" ? Math.min(460, Math.max(220, 130 + backend.meanings.length * 64))
+            : autoCalc ? 200 : 300)
         : 0
     readonly property int compactTargetHeight: expanded
         ? (barHeight + panelGap + panelHeight)
@@ -191,7 +201,7 @@ ApplicationWindow {
     readonly property bool chatting: backend.mode === "ai" && /^\s*hai\s/i.test(field.text)
 
     function setQuery(input, detectMath = true) {
-        const command = /^\s*h(file|calc|dict)\s+/i.exec(input)
+        const command = /^\s*h(file|calc|dict|app)\s+/i.exec(input)
         toolMode = command ? command[1].toLowerCase() : ""
         field.text = command ? input.slice(command[0].length) : input
         field.cursorPosition = field.length
@@ -428,13 +438,18 @@ ApplicationWindow {
                     onTextEdited: {
                         win.restoredResult = ""
                         if (!text.trim().length) win.webQuery = ""
-                        if (/^\s*h(file|calc|dict)\s/i.test(text) || (win.inTool && /^\s*hai\s/i.test(text)))
+                        if (/^\s*h(file|calc|dict|app)\s/i.test(text) || (win.inTool && /^\s*hai\s/i.test(text)))
                             win.setQuery(text)
                         else backend.search(win.inTool ? "h" + win.toolMode + " " + text : text)
                     }
                     onAccepted: {
-                        if (!win.inTool && !win.autoCalc && /^(ai|file|dict|calc)$/.test(backend.mode))
-                            win.setQuery("h" + backend.mode + " ")
+                        if (!win.inTool && !win.autoCalc && backend.mode === "ai")
+                            win.setQuery("hai " + backend.terms)
+                        else if (!win.inTool && (backend.mode === "file" || backend.mode === "dict" || backend.mode === "app")) {
+                            if (backend.rows.length > 0) backend.activate(list.currentIndex)
+                            else if (/^\s*h(file|dict|app)\s*$/i.test(text)) win.setQuery("h" + backend.mode + " ")
+                        } else if (!win.inTool && !win.autoCalc && backend.mode === "calc")
+                            win.setQuery("hcalc ")
                         else if (backend.mode === "go" && !win.inTool && text.trim().length)
                             win.webQuery = text.trim()
                         else backend.activate(list.currentIndex)
@@ -492,7 +507,7 @@ ApplicationWindow {
                     Layout.fillWidth: true
                     spacing: 10
                     Repeater {
-                        model: ["go", "file", "ai", "calc", "dict"]
+                        model: ["go", "app", "file", "ai", "calc", "dict"]
                         delegate: Rectangle {
                             required property string modelData
                             required property int index
@@ -519,7 +534,7 @@ ApplicationWindow {
                                 }
                                 Label {
                                     id: modeLabel
-                                    text: [uiContainer.width >= 510 ? "↗   Google" : "Google", "hfile", "✧   hai", "hcalc", "hdict"][index]
+                                    text: [uiContainer.width >= 510 ? "↗   Google" : "Google", "happ", "hfile", "✧   hai", "hcalc", "hdict"][index]
                                     font.weight: parent.parent.selected ? Font.DemiBold : Font.Medium
                                     font.pixelSize: Math.min(win.scaled(14), Math.floor(parent.parent.width / 4.6))
                                     color: parent.parent.selected ? "#f8f8f2" : Qt.rgba(248 / 255, 248 / 255, 242 / 255, 0.72)
@@ -536,7 +551,7 @@ ApplicationWindow {
                                     if (win.chatting && selected) { panel.selectQuery(); return }
                                     backend.flushRecent()
                                     win.restoredResult = ""
-                                    const query = win.chatting ? panel.draft : win.inTool ? field.text : field.text.replace(/^\s*h(file|ai|calc|dict)(?:\s+|$)/i, "")
+                                    const query = win.chatting ? panel.draft : win.inTool ? field.text : field.text.replace(/^\s*h(file|ai|calc|dict|app)(?:\s+|$)/i, "")
                                     win.setQuery(modelData === "go" ? query : "h" + modelData + " " + query, modelData !== "go")
                                     if (modelData === "go" && query.trim().length) win.webQuery = query.trim()
                                 }
@@ -595,6 +610,7 @@ ApplicationWindow {
                         : backend.mode === "dict" ? backend.headword + "   ·   " + (backend.meanings[0]?.source || "WordNet") + "   ·   " + qsTr("Enter to copy definition")
                         : backend.mode === "calc" ? qsTr("Try 12 * (5 + 3)   ·   Enter to copy")
                         : backend.mode === "go" ? qsTr("Enter to search Google")
+                        : backend.mode === "app" ? (backend.rows.length ? qsTr("Enter to launch application") : qsTr("Type an app name"))
                         : backend.rows.length ? qsTr("Enter to open   ·   Ctrl+Enter for parent folder")
                         : qsTr("Type a file name")
                 }
@@ -606,7 +622,7 @@ ApplicationWindow {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     clip: true
-                    spacing: backend.mode === "dict" ? 8 : backend.mode === "file" ? 3 : 0
+                    spacing: backend.mode === "dict" ? 8 : (backend.mode === "file" || backend.mode === "app") ? 4 : 0
                     model: backend.rows
                     ModeIcon {
                         objectName: "emptyModeIcon"
@@ -633,10 +649,12 @@ ApplicationWindow {
                         id: result
                         readonly property bool definition: backend.mode === "dict"
                         readonly property bool fileResult: backend.mode === "file"
+                        readonly property bool appResult: backend.mode === "app"
+                        readonly property var appInfo: appResult && index < backend.appResults.length ? backend.appResults[index] : ({})
                         readonly property int slash: modelData.lastIndexOf("/")
                         width: list.width
                         radius: definition ? 12 : 8
-                        height: definition ? entry.height + 24 : fileResult ? details.implicitHeight + 18 : backend.mode === "calc" ? Math.max(64, list.height) : Math.max(56, win.scaled(24) + 24)
+                        height: definition ? entry.height + 24 : appResult ? 58 : fileResult ? details.implicitHeight + 18 : backend.mode === "calc" ? Math.max(64, list.height) : Math.max(56, win.scaled(24) + 24)
                         color: ListView.isCurrentItem
                             ? Qt.rgba(0, 0, 1 / 255, 0.34)
                             : hover.containsMouse ? Qt.rgba(1, 1, 1, 0.06) : "transparent"
@@ -669,6 +687,49 @@ ApplicationWindow {
                                 font: keysLabel.font
                                 transformOrigin: Item.TopRight
                                 scale: Math.min(1, keysLabel.implicitWidth / Math.max(1, implicitWidth))
+                            }
+                        }
+                        RowLayout {
+                            visible: result.appResult
+                            anchors.fill: parent
+                            anchors.leftMargin: 14
+                            anchors.rightMargin: 14
+                            spacing: 12
+                            Image {
+                                width: 34
+                                height: 34
+                                sourceSize: Qt.size(34, 34)
+                                smooth: true
+                                source: result.appResult
+                                    ? ("image://appicon/" + encodeURIComponent(result.appInfo.icon || "application-x-executable"))
+                                    : ""
+                            }
+                            Column {
+                                Layout.fillWidth: true
+                                spacing: 2
+                                Label {
+                                    width: parent.width
+                                    text: result.appInfo.name || result.modelData
+                                    textFormat: Text.PlainText
+                                    elide: Text.ElideRight
+                                    font.pixelSize: win.scaled(16)
+                                    font.weight: Font.DemiBold
+                                }
+                                Label {
+                                    visible: text.length > 0
+                                    width: parent.width
+                                    text: result.appInfo.subtitle || ""
+                                    textFormat: Text.PlainText
+                                    elide: Text.ElideRight
+                                    font.pixelSize: win.scaled(12)
+                                    opacity: .70
+                                }
+                            }
+                            Label {
+                                text: "ENTER"
+                                font.pixelSize: win.scaled(10)
+                                font.weight: Font.Medium
+                                opacity: .65
                             }
                         }
                         Column {
@@ -790,7 +851,7 @@ ApplicationWindow {
                             }
                         }
                         Label {
-                            visible: !result.fileResult && !result.definition
+                            visible: !result.fileResult && !result.definition && !result.appResult
                             anchors.fill: parent
                             anchors.margins: 12
                             horizontalAlignment: backend.mode === "calc" ? Text.AlignHCenter : Text.AlignLeft

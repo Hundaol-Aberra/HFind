@@ -1,5 +1,7 @@
 #include <QClipboard>
 #include <QGuiApplication>
+#include <QIcon>
+#include <QQuickImageProvider>
 #include "backdrop.h"
 #include "selection.h"
 #include <QIcon>
@@ -58,7 +60,20 @@ int main(int argc, char *argv[]) {
     backdrop.capture();
 
     QQmlApplicationEngine engine;
+    class AppIconProvider : public QQuickImageProvider {
+    public:
+        AppIconProvider() : QQuickImageProvider(QQuickImageProvider::Pixmap) {}
+        QPixmap requestPixmap(const QString &id, QSize *size, const QSize &requestedSize) override {
+            const QSize target = requestedSize.isValid() && !requestedSize.isEmpty() ? requestedSize : QSize(36, 36);
+            QIcon icon = id.startsWith('/') ? QIcon(id) : QIcon::fromTheme(id);
+            if (icon.isNull()) icon = QIcon::fromTheme(QStringLiteral("application-x-executable"));
+            QPixmap px = icon.pixmap(target);
+            if (size) *size = px.size();
+            return px;
+        }
+    };
     engine.addImageProvider(QStringLiteral("backdrop"), backdropProvider);
+    engine.addImageProvider(QStringLiteral("appicon"), new AppIconProvider());
     QObject::connect(&translator, &Translator::changed, &engine, &QQmlEngine::retranslate);
     engine.rootContext()->setContextProperty("translator", &translator);
     engine.rootContext()->setContextProperty("theme", &theme);

@@ -9,7 +9,11 @@ Item {
     readonly property bool loading: view.loading
 
     function searchUrl(q) {
-        return "https://www.google.com/search?hl=en&q=" + encodeURIComponent(q)
+        const trimmed = q.trim();
+        if (/^https?:\/\//i.test(trimmed)) return trimmed;
+        if (/^[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)*\.(com|org|net|io|dev|edu|gov|ai|co|app|gg|xyz|me|info|tv)(\/.*)?$/i.test(trimmed))
+            return "https://" + trimmed;
+        return "https://www.google.com/search?hl=en&q=" + encodeURIComponent(trimmed);
     }
 
     onQueryChanged: if (query.length) view.url = searchUrl(query)
